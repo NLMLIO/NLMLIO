@@ -563,10 +563,22 @@
 
 /* 반짝반짝한 카드: 카드 배경 전체가 금색, 과일은 그대로. 빛줄기가 1.5초마다 지나간다 */
 .fruit-card.is-gilded {
-  overflow: hidden;
   background: linear-gradient(135deg, #f6d66b 0%, #e6b22a 48%, #fbe59a 100%);
   border-color: #ffe08a;
   box-shadow: 0 0 22px rgba(255, 210, 63, 0.55);
+}
+/* 빛 효과를 카드 모양대로 자르는 틀 */
+.fruit-card-backdrop,
+.fruit-card-glare {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* 무지개·우주 바탕은 과일과 배지 아래에 깐다 */
+.fruit-card-backdrop {
+  z-index: -1;
 }
 .fruit-card-shine {
   position: absolute;
@@ -594,7 +606,6 @@
 /* 반짝반짝한 카드 2번: 무지개색이 돌아간다. 과일은 바탕 없이 선 둘레의 얇은 테두리로 또렷하게 한다 */
 .fruit-card.is-rainbow,
 .fruit-card.is-cosmic {
-  overflow: hidden;
   isolation: isolate;
 }
 .fruit-card.is-rainbow {
@@ -619,7 +630,6 @@
 .fruit-card-aurora {
   top: 50%;
   left: 50%;
-  z-index: -1;
   width: 190px;
   height: 190px;
   margin: -95px 0 0 -95px;
@@ -666,7 +676,6 @@
 }
 .fruit-card-stars {
   inset: 0;
-  z-index: -1;
   /* 크기가 서로 어긋나는 타일을 겹쳐 별이 격자로 보이지 않게 한다 */
   background-image:
     radial-gradient(circle at 18% 27%, #fff 0 1.6px, transparent 3px),
