@@ -249,6 +249,10 @@
     ),
     rgba(8, 8, 11, 0.84);
 }
+/* 화면이 세로로 늘어나면 선택 창의 내용도 가운데로 내린다 */
+.skill-pick > * {
+  translate: 0 calc((var(--stage-height, 900px) - 900px) / 2);
+}
 .skill-pick-progress {
   position: absolute;
   top: 64px;
