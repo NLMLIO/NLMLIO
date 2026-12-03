@@ -8,6 +8,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { RankingModule } from './modules/ranking/ranking.module';
 import { GameModule } from './modules/game/game.module';
 import { RoomModule } from './modules/room/room.module';
+import { ShopModule } from './modules/shop/shop.module';
 import { ChatModule } from './modules/chat/chat.module';
 
 @Module({
@@ -22,6 +23,7 @@ import { ChatModule } from './modules/chat/chat.module';
     GameModule,
     RoomModule,
     ChatModule,
+    ShopModule,
   ],
   controllers: [HealthController],
 })

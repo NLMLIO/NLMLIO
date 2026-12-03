@@ -898,9 +898,10 @@ td {
   .main-nav {
     order: 3;
     width: 100%;
-    gap: 28px;
+    gap: clamp(8px, 3vw, 22px);
   }
   .main-nav a {
+    white-space: nowrap;
     min-height: 30px;
   }
   .logout-button {

@@ -1,8 +1,11 @@
+import { ThemedHandArt, EquippedArmDetail } from '../../components/ThemedHandArt';
+import { CosmeticName } from '../../components/CosmeticAppearance';
+import { skinProps } from '../../components/skin-props';
 import type { CSSProperties, ReactNode } from 'react';
 import type { BellHandsView, ChatEmojiCode } from '@nlmlio/shared';
 import { setMuted, useMuted } from '../../audio/sounds';
 import blaster from '../../assets/skills/arcade-blaster.svg';
-import tableImage from '../../assets/game/table.png';
+import { ThemedTable } from '../../components/ThemedTable';
 import { SpectatorFullscreen } from './SpectatorFullscreen';
 import { ActionBar } from './ActionBar';
 import { Bell } from './Bell';
@@ -27,6 +30,16 @@ import { SkillId } from '@nlmlio/shared';
 import { SkillDock } from './skill/SkillSlot';
 import type { SkillPickHandler } from './skill/skill-view';
 import { VerdictOverlay } from './VerdictOverlay';
+
+function InjurySplint() {
+  return (
+    <g className="hand-splint">
+      <path d="m29 78 59 15 -4 16 -48 -12z" />
+      <path d="m42 112 -7 -12 45 -26 8 11z" />
+      <path className="fracture" d="m49 26 7 11 -9 3 10 12" />
+    </g>
+  );
+}
 
 export interface GameActions {
   onPlayCard: () => void;
@@ -113,7 +126,7 @@ export function GameBoard({
             <span>관전 {view.spectators.length}</span>
             {view.spectators.map((spectator) => (
               <span key={spectator.id} className="spectator-label">
-                {spectator.nickname}
+                <CosmeticName name={spectator.nickname} skin={spectator.cosmetics?.nameplate} />
                 {spectator.emote && (
                   <span key={spectator.emoteKey} className="player-emote">
                     {spectator.emote}
@@ -123,7 +136,7 @@ export function GameBoard({
             ))}
           </div>
         )}
-        <img className="game-table" src={tableImage} width={600} height={530} alt="" />
+        <ThemedTable className="game-table" skin={me.cosmetics?.table} />
         {seatedPlayers.map((player, index) => {
           const { card, rotation } = placements[index];
           return (
@@ -158,6 +171,7 @@ export function GameBoard({
           );
         })}
         <Bell
+          skin={me.cosmetics?.bell}
           state={view.bell}
           pileCount={view.pileCount}
           disabled={
@@ -259,6 +273,7 @@ export function GameBoard({
             >
               <div
                 className="player-hand"
+                {...skinProps(player.cosmetics?.hand)}
                 data-injured={player.smashed}
                 data-knocked={view.knocked?.target === player.id || undefined}
               >
@@ -283,8 +298,13 @@ export function GameBoard({
                       className="hand-crease"
                       d="M30 94c4-13 12-21 22-23m2 9c11 6 23 3 28-4m-47-53 7 6 7-2m0-11 8 8 6-1m-8-13 8 7"
                     />
+                    <EquippedArmDetail skin={player.cosmetics?.hand} />
                     <path className="hand-cuff" d="m22 126 43 4-2 11-40-4z" />
                   </svg>
+                ) : player.cosmetics?.hand ? (
+                  <ThemedHandArt skin={player.cosmetics.hand}>
+                    {player.smashed && <InjurySplint />}
+                  </ThemedHandArt>
                 ) : (
                   <svg viewBox="0 0 112 144" focusable="false">
                     <path
@@ -301,13 +321,7 @@ export function GameBoard({
                     />
                     <path className="hand-cuff" d="m30 118 54 2-1 20-54-3z" />
                     <path className="hand-seam" d="m35 124 42 2" />
-                    {player.smashed && (
-                      <g className="hand-splint">
-                        <path d="m29 78 59 15 -4 16 -48 -12z" />
-                        <path d="m42 112 -7 -12 45 -26 8 11z" />
-                        <path className="fracture" d="m49 26 7 11 -9 3 10 12" />
-                      </g>
-                    )}
+                    {player.smashed && <InjurySplint />}
                   </svg>
                 )}
               </div>
@@ -358,6 +372,7 @@ export function GameBoard({
         )}
         <ActionBar
           nickname={me.nickname}
+          nameplate={me.cosmetics?.nameplate}
           deckCount={me.deckCount}
           smashReady={armedSmashSlot !== null}
           receivedPenalty={me.outcome?.tone === 'receive'}

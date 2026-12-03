@@ -1,3 +1,5 @@
+import { CosmeticName } from '../../components/CosmeticAppearance';
+import { skinProps } from '../../components/skin-props';
 import { useEffect, useRef, useState } from 'react';
 import {
   ChatEmoji,
@@ -197,7 +199,9 @@ export function WaitingRoomPage({ userId, onLeft }: { userId: number; onLeft: ()
                     {hostMenu(member)}
                   </div>
                   <Avatar room={current} member={member} size={84} />
-                  <p className="player-name">{member.nickname}</p>
+                  <p className="player-name">
+                    <CosmeticName name={member.nickname} skin={member.cosmetics?.nameplate} />
+                  </p>
                 </li>
               );
             })}
@@ -262,7 +266,9 @@ export function WaitingRoomPage({ userId, onLeft }: { userId: number; onLeft: ()
                 data-me={member.userId === userId || undefined}
               >
                 <Avatar room={current} member={member} size={28} />
-                <span className="spectator-name">{member.nickname}</span>
+                <span className="spectator-name">
+                  <CosmeticName name={member.nickname} skin={member.cosmetics?.nameplate} />
+                </span>
                 {member.userId === current.hostId && <span className="mono-label lime">HOST</span>}
                 {member.userId === userId && <span className="mono-label lime">YOU</span>}
                 {hostMenu(member)}
@@ -341,7 +347,11 @@ function Avatar({ room, member, size }: { room: RoomResponse; member: RoomMember
   return (
     <span
       className="member-avatar"
-      style={{ width: size, height: size, background: colorOf(room, member.userId) }}
+      {...skinProps(member.cosmetics?.profile, {
+        width: size,
+        height: size,
+        background: colorOf(room, member.userId),
+      })}
       aria-hidden="true"
     >
       {emoji && (

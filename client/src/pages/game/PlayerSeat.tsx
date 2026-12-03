@@ -1,3 +1,5 @@
+import { CosmeticName } from '../../components/CosmeticAppearance';
+import { skinProps } from '../../components/skin-props';
 import type { CSSProperties } from 'react';
 import type { PlayerColor, PlayerView, SeatOutcome } from './game-view';
 
@@ -6,9 +8,21 @@ export function playerColorStyle(color: PlayerColor): CSSProperties {
   return { '--player-color': value } as CSSProperties;
 }
 
-export function PlayerAvatar({ nickname, color }: { nickname: string; color: PlayerColor }) {
+export function PlayerAvatar({
+  nickname,
+  color,
+  profile,
+}: {
+  nickname: string;
+  color: PlayerColor;
+  profile?: string;
+}) {
   return (
-    <span className="avatar player-avatar" style={playerColorStyle(color)} aria-hidden="true">
+    <span
+      className="avatar player-avatar"
+      {...skinProps(profile, playerColorStyle(color))}
+      aria-hidden="true"
+    >
       {nickname.slice(0, 1)}
     </span>
   );
@@ -77,7 +91,11 @@ export function PlayerSeat({
         : {})}
     >
       <div className="player-seat-avatar">
-        <PlayerAvatar nickname={player.nickname} color={player.color} />
+        <PlayerAvatar
+          nickname={player.nickname}
+          color={player.color}
+          profile={player.cosmetics?.profile}
+        />
         {player.burning && (
           <span className="seat-flame" role="img" aria-label="아마테라스: 검은 불꽃">
             🔥
@@ -89,7 +107,9 @@ export function PlayerSeat({
           </span>
         )}
       </div>
-      <p className="player-seat-name">{player.nickname}</p>
+      <p className="player-seat-name">
+        <CosmeticName name={player.nickname} skin={player.cosmetics?.nameplate} />
+      </p>
       <p className="deck-count" aria-label={`남은 카드 ${player.deckCount}장`}>
         <span className="deck-icon" aria-hidden="true" />
         {player.deckCount}

@@ -1,3 +1,5 @@
+import { CosmeticName } from '../../components/CosmeticAppearance';
+import { skinProps } from '../../components/skin-props';
 import { useRef, useState } from 'react';
 import type { DashboardResponse, PublicUser } from '@nlmlio/shared';
 import { useApiResource } from '../../hooks/use-api-resource';
@@ -28,12 +30,14 @@ export function MyPage({
   return (
     <main className={`mypage-layout${editing ? '' : ' profile-overview'}`}>
       <section className="dashboard" aria-label="개인 대시보드">
-        <div className="profile-heading">
+        <div className="profile-heading" {...skinProps(data.cosmetics?.profile)}>
           <span className="avatar large" aria-hidden="true">
             {user.nickname.slice(0, 1)}
           </span>
           <div>
-            <h1>{user.nickname}</h1>
+            <h1>
+              <CosmeticName name={user.nickname} skin={data.cosmetics?.nameplate} />
+            </h1>
             <p>
               가입일 {new Date(user.createdAt).toLocaleDateString('ko-KR')}
               <span>{user.username}</span>

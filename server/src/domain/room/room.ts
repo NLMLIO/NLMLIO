@@ -9,11 +9,12 @@ import {
   RoomStatus,
   validRoomName,
 } from '@nlmlio/shared';
-import type { RoomResponse } from '@nlmlio/shared';
+import type { EquippedCosmetics, RoomMember, RoomResponse } from '@nlmlio/shared';
 
 export interface RoomUser {
   userId: number;
   nickname: string;
+  cosmetics?: EquippedCosmetics;
 }
 
 export interface CreateRoomInput {
@@ -35,7 +36,7 @@ export class RoomRuleError extends Error {
  */
 export class Room {
   // Map은 넣은 순서를 지키므로 입장 순서가 곧 자리 순서와 방장 승계 순서다.
-  private readonly members = new Map<number, { nickname: string; role: RoomRole }>();
+  private readonly members = new Map<number, Omit<RoomMember, 'userId'>>();
   private hostId: number;
   private status: RoomStatus = RoomStatus.WAITING;
   private gamePlayers = new Set<number>();
@@ -45,7 +46,11 @@ export class Room {
     private readonly name: string,
     host: RoomUser,
   ) {
-    this.members.set(host.userId, { nickname: host.nickname, role: RoomRole.PLAYER });
+    this.members.set(host.userId, {
+      nickname: host.nickname,
+      cosmetics: host.cosmetics,
+      role: RoomRole.PLAYER,
+    });
     this.hostId = host.userId;
   }
 
@@ -72,6 +77,10 @@ export class Room {
     this.member(userId).nickname = nickname;
   }
 
+  updateCosmetics(userId: number, cosmetics: EquippedCosmetics): void {
+    this.member(userId).cosmetics = cosmetics;
+  }
+
   nicknameOf(userId: number): string {
     return this.member(userId).nickname;
   }
@@ -89,7 +98,7 @@ export class Room {
         : RoomRole.PLAYER;
     if (this.members.size >= MAX_ROOM_SIZE || !this.hasSeat(role))
       throw new RoomRuleError(ErrorCode.ROOM_FULL);
-    this.members.set(user.userId, { nickname: user.nickname, role });
+    this.members.set(user.userId, { nickname: user.nickname, cosmetics: user.cosmetics, role });
     return role;
   }
 

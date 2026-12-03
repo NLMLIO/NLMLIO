@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="steel" x1=".1" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fcf2cd"/><stop offset=".18" stop-color="#a4a8a8"/><stop offset=".37" stop-color="#3e454f"/><stop offset=".60" stop-color="#d7b67d"/><stop offset=".75" stop-color="#657080"/><stop offset="1" stop-color="#171e28"/>
+    </linearGradient>
+    <linearGradient id="armor" x2=".76" y2="1">
+      <stop stop-color="#fd5e46"/><stop offset=".31" stop-color="#a82124"/><stop offset=".55" stop-color="#551823"/><stop offset=".82" stop-color="#c12f2e"/><stop offset="1" stop-color="#4a141a"/>
+    </linearGradient>
+    <radialGradient id="plasma">
+      <stop stop-color="#fbffff"/><stop offset=".49" stop-color="#caffff"/><stop offset=".78" stop-color="#72f9ff"/><stop offset="1" stop-color="#009bbd"/>
+    </radialGradient>
+    <radialGradient id="heart">
+      <stop stop-color="#fff"/><stop offset=".46" stop-color="#e9ffff"/><stop offset="1" stop-color="#4fefef"/>
+    </radialGradient>
+    <g id="winding">
+      <path d="m92 32 12-.8 1.6 16.1-12.1 1.4Z" fill="#411f23" stroke="#202834" stroke-width="2"/>
+      <path d="m93 34 11.2-1m-11 4.2 11.4-.9m-11.1 4.2 11.4-.9m-11.1 4.1 11.4-.9m-11.1 3.9 11.4-.8" fill="none" stroke="#f7b071" stroke-width="1.8"/>
+    </g>
+    <g id="stud">
+      <circle cx="100" cy="14.2" r="3.1" fill="#161c25" stroke="#ddb797" stroke-width=".9"/>
+      <path d="m98.4 15.7 3-3" stroke="#7a8181" stroke-width="1"/>
+    </g>
+  </defs>
+  <circle cx="100" cy="102" r="95.5" fill="#120e16"/>
+  <circle cx="100" cy="99" r="93" fill="url(#armor)" stroke="#291e27" stroke-width="3"/>
+  <circle cx="100" cy="99" r="87" fill="none" stroke="#fda66d" stroke-opacity=".52"/>
+  <g fill="none" stroke-linecap="round">
+    <circle cx="100" cy="99" r="79" stroke="#2b1921" stroke-width="6"/>
+    <circle cx="100" cy="99" r="79" stroke="#dba13f" stroke-width="3" stroke-dasharray="43 81"/>
+    <circle cx="100" cy="99" r="73.5" stroke="url(#steel)" stroke-width="8"/>
+  </g>
+  <circle cx="100" cy="99" r="70" fill="#17232d" stroke="#111b27" stroke-width="3"/>
+  <circle cx="100" cy="99" r="60" fill="none" stroke="#206778" stroke-width="16"/>
+  <circle cx="100" cy="99" r="60" fill="none" stroke="#81faff" stroke-width="11"/>
+  <circle cx="100" cy="99" r="59.3" fill="none" stroke="#f1ffff" stroke-width="2.3"/>
+  <g>
+    <use href="#winding"/><use href="#winding" transform="rotate(36 100 99)"/><use href="#winding" transform="rotate(72 100 99)"/><use href="#winding" transform="rotate(108 100 99)"/><use href="#winding" transform="rotate(144 100 99)"/><use href="#winding" transform="rotate(180 100 99)"/><use href="#winding" transform="rotate(216 100 99)"/><use href="#winding" transform="rotate(252 100 99)"/><use href="#winding" transform="rotate(288 100 99)"/><use href="#winding" transform="rotate(324 100 99)"/>
+  </g>
+  <circle cx="100" cy="99" r="49.5" fill="#173849" stroke="url(#steel)" stroke-width="3"/>
+  <circle cx="100" cy="99" r="44" fill="url(#plasma)"/>
+  <path d="M60 73.5h80l-40 68Z" fill="#163342" stroke="#324c55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M66.5 77h67l-33.5 56Z" fill="url(#heart)" stroke="#adffff" stroke-width="2"/>
+  <path d="m72 81 28 46 27-46Z" fill="none" stroke="#79dce8" opacity=".75"/>
+  <g><use href="#stud"/><use href="#stud" transform="rotate(90 100 99)"/><use href="#stud" transform="rotate(180 100 99)"/><use href="#stud" transform="rotate(270 100 99)"/></g>
+</svg>

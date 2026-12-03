@@ -1,4 +1,4 @@
-import { GamePlayerStatus } from '@nlmlio/shared';
+import { GamePlayerStatus, type EquippedCosmetics } from '@nlmlio/shared';
 import { Card } from '../card/deck';
 
 export class GamePlayer {
@@ -13,6 +13,7 @@ export class GamePlayer {
     readonly userId: number,
     private name: string,
     hand: readonly Card[],
+    readonly cosmetics?: EquippedCosmetics,
   ) {
     this.hand = [...hand];
   }
