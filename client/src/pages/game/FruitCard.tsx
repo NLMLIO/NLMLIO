@@ -40,9 +40,18 @@ export function FruitCard({ card }: { card: CardFace }) {
       role="img"
       aria-label={`${FRUIT_NAMES[card.fruit]} ${card.count}${shine ? ` ${shine.label}` : ''}${card.boosted ? ' +1' : ''}`}
     >
-      {card.sparkle && <span className="fruit-card-aurora" aria-hidden="true" />}
-      {card.sparkle === 3 && <span className="fruit-card-stars" aria-hidden="true" />}
-      {shine && <span className="fruit-card-shine" aria-hidden="true" />}
+      {/* 빛 효과는 카드 안에서만 보이게 감싸서 자른다. 카드 전체를 자르면 모서리의 '+1' 배지가 잘린다 */}
+      {card.sparkle && (
+        <span className="fruit-card-backdrop" aria-hidden="true">
+          <span className="fruit-card-aurora" />
+          {card.sparkle === 3 && <span className="fruit-card-stars" />}
+        </span>
+      )}
+      {shine && (
+        <span className="fruit-card-glare" aria-hidden="true">
+          <span className="fruit-card-shine" />
+        </span>
+      )}
       {card.boosted && (
         <span className="fruit-card-plus" aria-hidden="true">
           +1

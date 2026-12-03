@@ -9,6 +9,7 @@ import {
   SKILL_CAST_MS,
   SKILL_PICK_TIME_MS,
   SKILL_SLOT_COUNT,
+  SPIT_DRIP_MS,
   SkillId,
   SkillTiming,
   SkillUser,
@@ -118,7 +119,7 @@ function verdictOf(input: GameViewInput, bell: BellEvent): Verdict {
       ringer: ringerView,
       title: live ? '지뢰 폭발! 탕! 실탄!' : '지뢰 폭발!',
       formula: live ? '지뢰와 실탄이 함께 터졌어요' : '테이블 카드를 종 아래에 보관해요',
-      detail: `성공도 오발도 아니에요 · 카드 ${action.movedCards}장이 모두 종 아래로${live ? ' · 리볼버는 사라졌어요' : ''}`,
+      detail: `성공도 오발도 아니에요 · 카드 ${action.movedCards}장이 모두 종 아래로${live || action.revolverBroken ? ' · 리볼버는 사라졌어요' : ''}`,
     };
   if (neutral)
     return {
@@ -141,11 +142,13 @@ function verdictOf(input: GameViewInput, bell: BellEvent): Verdict {
     const counts = tableBefore
       .filter(({ card }) => card.fruit === fruit)
       .map(({ card }) => card.count);
+    const reflected = action.revolver?.fired === 'reflected';
     return {
       tone: 'success',
       ringer: ringerView,
+      ...(reflected ? { title: '실탄 반사!' } : {}),
       formula: `${FRUIT_NAMES[fruit]} ${counts.length > 1 ? `${counts.join(' + ')} = 5` : '5'}`,
-      detail: `테이블과 종 아래 보관 카드 · +${action.movedCards}장 획득`,
+      detail: `테이블과 종 아래 보관 카드 · +${action.movedCards}장 획득${reflected ? ' · 실탄을 튕겨내 리볼버가 부서졌어요' : ''}`,
     };
   }
   const visible = FRUIT_ORDER.filter((name) => action.totals[name] > 0);
@@ -318,7 +321,44 @@ function skillCastOf(input: GameViewInput, cast: SkillCastEvent): SkillCastView 
           reflectedById: action.reflectedBy.map(String),
         }
       : {}),
+    ...(action.shellBroken ? { shellBroken: true as const } : {}),
+    ...(action.revolverBroken ? { revolverBroken: true as const } : {}),
   };
+}
+
+/** 리볼버가 부서지는 연출이 종 위에 뜨는 시간 */
+const WRECK_MS = 1_600;
+
+/**
+ * 종 위 리볼버 잔해: 지뢰 폭발·무지개 반사에서는 종 판정 표시가 따라오고, 종 부수기에서는 스킬 알림이 따라온다.
+ * 반사는 총이 돌다 발사되는 연출(0.9초)이 끝난 뒤에 부서진다.
+ */
+function revolverWreckOf(input: GameViewInput): GameView['revolverWreck'] {
+  const { bell, recentSkills, now } = input;
+  if (bell?.action.revolverBroken) return { key: bell.id, delay: 0.15 };
+  if (bell?.action.revolver?.fired === 'reflected')
+    return { key: bell.id, delay: 0.9, reflected: true };
+  const cast = recentSkills.find(
+    (entry) => entry.action.revolverBroken && now - entry.castAt < WRECK_MS,
+  );
+  return cast ? { key: cast.id, delay: 0.3 } : undefined;
+}
+
+/** 종 부수기가 가짜 종을 부순 알림이 떠 있는 동안 야바위 종이 깨지는 연출 */
+function shellBreakOf({ recentSkills, now }: GameViewInput): GameView['shellBreak'] {
+  const cast = recentSkills.find(
+    (entry) => entry.action.shellBroken && now - entry.castAt < WRECK_MS,
+  );
+  return cast ? { key: cast.id } : undefined;
+}
+
+/** 안해 연출 중이면 그 연출을 구분하는 키(서버가 정한 다시 시작 시각) */
+function resettingOf({ snapshot, serverNow }: GameViewInput): GameView['resetting'] {
+  return snapshot.status === GameStatus.PLAYING &&
+    snapshot.resetAt !== undefined &&
+    serverNow < snapshot.resetAt
+    ? { key: snapshot.resetAt }
+    : undefined;
 }
 
 /** 쥐의 자리와 압착은 공개, 보상·도착 좌석은 소유자 전용 서버 결과로만 그린다. */
@@ -660,10 +700,18 @@ export function toGameView(input: GameViewInput): GameView {
     targeting: targetingOf(input, skills),
     bellMove: bellMoveAt(snapshot, input.serverNow),
     bellBreak: bellBreakAt(snapshot, input.serverNow),
+    bellFlung: bellBreakAt(snapshot, input.serverNow) && !!snapshot.bellBreak?.flung,
     shell: shellAt(snapshot, input.serverNow),
+    shellBreak: shellBreakOf(input),
+    revolverWreck: revolverWreckOf(input),
+    resetting: resettingOf(input),
     hackKey:
       input.skills?.gameId === snapshot.gameId && snapshot.status === GameStatus.PLAYING
         ? (input.skills.hackKey ?? undefined)
+        : undefined,
+    hackPlayKey:
+      input.skills?.gameId === snapshot.gameId && snapshot.status === GameStatus.PLAYING
+        ? (input.skills.hackPlayKey ?? undefined)
         : undefined,
     timeStop: stop && {
       caster: nicknameOf(input, stop.userId),
@@ -676,7 +724,14 @@ export function toGameView(input: GameViewInput): GameView {
           : secondsLeft(stop.endsAt, input.serverNow, 99),
     },
     frozen,
-    spits: input.spitHits?.filter((hit) => input.now < hit.endsAt),
+    spits: input.spitHits
+      ?.filter((hit) => input.now < hit.endsAt)
+      // 끝나기 SPIT_DRIP_MS 전부터 흘러내린다. 쌓인 침은 끝 시각이 같아 한꺼번에 흘러내린다.
+      .map((hit) => ({
+        key: hit.key,
+        layer: hit.layer,
+        draining: input.now >= hit.endsAt - SPIT_DRIP_MS,
+      })),
   };
 }
 

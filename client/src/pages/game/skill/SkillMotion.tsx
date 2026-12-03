@@ -2,9 +2,37 @@ import type { CSSProperties } from 'react';
 import { SkillId } from '@nlmlio/shared';
 import bell from '../../../assets/game/bell.svg';
 import fist from '../../../assets/skills/fist.svg';
+import blaster from '../../../assets/skills/arcade-blaster.svg';
 import type { SkillCastView } from '../game-view';
 
 type Point = { x: number; y: number };
+
+/**
+ * 종 위 리볼버가 부서진다(종 부수기·지뢰·무지개 반사). 총이 반으로 갈라져 튕겨 나가고 불꽃이 튄다.
+ * `delay`초 뒤에 시작해 앞선 연출(총이 도는 시간, 주먹 내려치기)이 끝난 다음 부순다.
+ */
+export function RevolverWreck({
+  at,
+  delay,
+  reflected = false,
+}: {
+  at: Point;
+  delay: number;
+  reflected?: boolean;
+}) {
+  return (
+    <span
+      className="revolver-wreck"
+      style={{ left: at.x, top: at.y, '--wreck-delay': `${delay}s` } as CSSProperties}
+      aria-hidden="true"
+    >
+      <img className="wreck-half is-left" src={blaster} alt="" />
+      <img className="wreck-half is-right" src={blaster} alt="" />
+      <i className="wreck-spark" />
+      {reflected && <b className="wreck-word">반사!</b>}
+    </span>
+  );
+}
 
 export function FistImpact() {
   return (

@@ -1,5 +1,6 @@
 import {
   ErrorCode,
+  RoomRole,
   SKILL_CANDIDATE_COUNT,
   SKILL_PICK_TIME_MS,
   SKILL_SLOT_COUNT,
@@ -10,7 +11,7 @@ import type { SkillHolding } from './skill-inventory';
 import { SkillSelection } from './skill-selection';
 import type { SkillOutcome, SkillParticipant } from './skill-selection';
 import type { SkillId } from '@nlmlio/shared';
-import { pickIndex, rollCandidates } from './skill-roll';
+import { pickIndex, rerollSameGrade, rollCandidates } from './skill-roll';
 import type { Random } from './skill-roll';
 
 export class SkillRuleError extends Error {
@@ -161,6 +162,20 @@ export class SkillBook {
   /** 이 스킬을 하나 쓴다(무지개 반사처럼 사용자가 고르지 않고 자동으로 나가는 스킬). 없으면 false */
   consumeSkill(userId: number, skillId: SkillId): boolean {
     return this.inventories.get(userId)?.use(skillId) ?? false;
+  }
+
+  /**
+   * 해킹 3번째: 이 플레이어가 가진 스킬을 같은 등급 안에서 다른 스킬로 무작위로 바꿔 같은 칸에 넣는다.
+   * 가진 개수와 칸마다의 등급은 그대로다(없으면 아무 일도 없다).
+   */
+  reroll(userId: number): void {
+    const holding = this.inventories.get(userId);
+    if (!holding) return;
+    holding
+      .list()
+      .forEach((skillId, slot) =>
+        holding.replace(slot, rerollSameGrade(RoomRole.PLAYER, skillId, this.random)),
+      );
   }
 
   /** 게임이 끝나는 등 선택을 더 이어갈 수 없다. 보유 스킬은 그대로 둔다 */

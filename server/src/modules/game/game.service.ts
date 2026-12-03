@@ -338,6 +338,7 @@ export class GameService implements OnModuleInit {
       this.timers.cancel(`skill-open:${game.roomCode}`);
       this.timers.cancel(`skill-settle:${game.roomCode}`);
       this.timers.cancel(`rat:${game.roomCode}`);
+      this.timers.cancel(`reset:${game.roomCode}`);
       for (const id of game.userIds) {
         this.timers.cancel(`connection:${id}`);
         if (!this.connections.get(id)?.size) this.scheduleWaitingDisconnect(id, game.roomCode);
@@ -353,6 +354,7 @@ export class GameService implements OnModuleInit {
       this.scheduleTurn(session);
       this.scheduleSkillPick(session);
       this.scheduleRat(session);
+      this.scheduleReset(session);
     }
     const state = game.snapshot();
     if (action)
@@ -419,6 +421,25 @@ export class GameService implements OnModuleInit {
       this.background(() =>
         this.queue.run(game.roomCode, async () => {
           if (this.games.get(game.roomCode) === session && game.settleRat(Date.now()))
+            await this.changed(session);
+        }),
+      );
+    });
+  }
+
+  /** 안해 연출이 끝나면 방 큐에서 게임을 처음부터 다시 시작한다 */
+  private scheduleReset(session: GameSession): void {
+    const { game } = session;
+    const key = `reset:${game.roomCode}`;
+    const deadline = game.resetDeadline;
+    if (deadline === null) {
+      this.timers.cancel(key);
+      return;
+    }
+    this.timers.schedule(key, deadline, () => {
+      this.background(() =>
+        this.queue.run(game.roomCode, async () => {
+          if (this.games.get(game.roomCode) === session && game.settleReset(Date.now()))
             await this.changed(session);
         }),
       );

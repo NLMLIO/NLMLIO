@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { SPIT_COVER_MS, SPIT_DRIP_MS, skillById, SkillId } from '@nlmlio/shared';
+import { SPIT_DRIP_MS, skillById, SkillId } from '@nlmlio/shared';
 import { GRADE_STYLE } from './skill-view';
 import { RAT_DEATH_MESSAGES, SMASHED_MESSAGES } from '../game-view';
 import type { RatDeathCause, TimeStopView } from '../game-view';
@@ -25,21 +25,17 @@ export function SkillTimeStop({ stop }: { stop: TimeStopView }) {
 }
 
 /**
- * 침 뱉기를 맞은 사람의 화면(FUNC-009-05): 침이 3초 동안 화면을 가렸다가 3초 동안 흘러내린다.
+ * 침 뱉기를 맞은 사람의 화면(FUNC-009-05): 침이 화면을 가리고 있다가 끝나기 3초 전부터 흘러내린다(`draining`).
  * 조작은 막지 않고(pointer-events 없음) 판정·카드에는 영향이 없다. 연속으로 맞으면 하나씩 겹쳐 그리고
- * (`layer`마다 자리를 어긋나게) 각자 제 시간에 사라진다.
+ * (`layer`마다 자리를 어긋나게), 언제 흘러내리기 시작할지는 스토어가 정한 끝 시각으로 정해진다
+ * (플레이어의 침은 시간이 쌓여 한꺼번에, 관전자의 침은 각자 제 시간에).
  */
-export function SkillSpit({ layer }: { layer: number }) {
+export function SkillSpit({ layer, draining = false }: { layer: number; draining?: boolean }) {
   return (
     <div
-      className="spit"
+      className={`spit${draining ? ' is-draining' : ''}`}
       aria-hidden="true"
-      style={
-        {
-          '--spit-cover': `${SPIT_COVER_MS}ms`,
-          '--spit-drip': `${SPIT_DRIP_MS}ms`,
-        } as CSSProperties
-      }
+      style={{ '--spit-drip': `${SPIT_DRIP_MS}ms` } as CSSProperties}
     >
       <div className="spit-layer" style={{ transform: SPIT_LAYERS[layer % SPIT_LAYERS.length] }}>
         {SPIT_BLOBS.map((blob, index) => (

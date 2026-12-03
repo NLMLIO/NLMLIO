@@ -25,6 +25,12 @@ import type {
 import {
   BELL_BREAK_MAX_MS,
   BELL_BREAK_MIN_MS,
+  BELL_FLING_MAX_MS,
+  BELL_FLING_MIN_MS,
+  BELL_FLING_STACK,
+  HACK_PLAY_KEY_STACK,
+  HACK_REROLL_STACK,
+  RESET_FLING_MS,
   BELL_MOVE_KEYS,
   BELL_MOVE_MS,
   BELL_MOVE_POSITIONS,
@@ -172,8 +178,18 @@ export class Game {
   private rewind: RewindPoint | null = null;
   /** 지금 라운드의 첫 카드를 내기 직전 상태. 라운드의 첫 카드를 낼 때 저장하고, 판정이 나면 `rewind`로 넘어간다 */
   private roundStart: RewindPoint | null = null;
-  /** 해킹: 걸린 사람 → Space 대신 쓰는 새 종 치기 키(다음 판정까지, 본인에게만 알린다) */
-  private readonly hacked = new Map<number, string>();
+  /**
+   * 해킹: 걸린 사람 → 같은 라운드에 쌓인 횟수와 Space·J 대신 쓰는 새 키(다음 판정까지, 본인에게만 알린다).
+   * 2번부터 카드 내기 키(`playKey`)도 바뀐다.
+   */
+  private readonly hacked = new Map<
+    number,
+    { stack: number; bellKey: string; playKey: string | null }
+  >();
+  /** 종 옮기기를 종이 옮겨져 있는 동안 쓴 횟수. 옮기기가 끝난 뒤 쓰면 1부터 다시 센다 */
+  private bellMoveStack = 0;
+  /** 안해를 썼다: 이 시각에 게임이 처음부터 다시 시작한다(그 전까지는 연출 중이라 입력이 막힌다) */
+  private resetAt: number | null = null;
 
   private constructor(
     private readonly input: StartGameInput,
@@ -280,6 +296,9 @@ export class Game {
     if (turnId !== this.turnToken) throw new GameRuleError(ErrorCode.VALIDATION_FAILED);
     now = this.time(now);
     this.settleRat(now);
+    this.settleReset(now);
+    // 안해 연출 중에는 카드를 낼 수 없다(조용히 무시).
+    if (this.resetAt !== null) return null;
     // 시간 정지 중에는 쓴 사람만, 차례와 상관없이 카드를 낼 수 있다. 다른 사람은 조용히 무시한다.
     const stopper = this.stopperAt(now);
     if (stopper !== null) {
@@ -295,8 +314,8 @@ export class Game {
     // 이 라운드의 첫 카드를 내기 직전 상태를 도르마무가 돌아갈 곳으로 저장해 둔다.
     this.roundStart ??= this.captureRewind(false);
     let card = player.draw(automatic);
-    // 과일 6개 카드: 낼 카드의 과일 그대로 6개짜리 특수 카드로 바뀐다(원래 카드는 함께 사라진다).
-    if (this.sixCard.delete(userId)) card = Card.six(card.fruit);
+    // 과일 6개 카드: 낼 카드의 과일 그대로 6개짜리 특수 카드로 바뀐다. 원래 카드는 특수 카드가 사라질 때 돌아온다.
+    if (this.sixCard.delete(userId)) card = Card.six(card);
     const shine = this.sparkle.get(userId);
     if (shine) card.gild(shine);
     this.sparkle.delete(userId);
@@ -321,19 +340,29 @@ export class Game {
       .map((player) => player.userId);
     now = this.time(now);
     this.settleRat(now);
+    this.settleReset(now);
     if (!this.canRing(userId, sequence, now)) return null;
     const player = this.activePlayer(userId);
     const totals = this.table.totals();
     // 종 야바위 중에는 진짜가 아닌 종(번호를 보내지 않은 것 포함)을 누르면 5개여도 오발이다.
     const fake = this.shellAt(now) !== null && bell !== this.shell!.real;
     const success = !fake && Object.values(totals).some((count) => count === 5);
+    // 지뢰: 5개를 맞춰도 터져서 카드가 모두 종 밑으로 간다. 성공도 오발도 아니라 기록·성공 횟수에 넣지 않는다.
+    const mined = success && this.mineBy !== null;
     // 러시안 룰렛: 종 위 리볼버의 남은 칸에서 하나가 나온다. 공포탄이면 그 칸만 줄고(종 판정은 그대로 이어진다),
     // 실탄이면 테이블 카드가 모두 종 밑으로 가고 리볼버가 사라진다. 틀리게 친 종의 오발 벌칙은 면제되지 않는다.
-    let revolver: { fired: 'blank' | 'live'; blanks: number } | undefined;
-    if (this.revolver) {
+    // 지뢰가 터지는 종이면 리볼버도 함께 부서져 발사하지 않는다. 실탄을 맞은 사람이 무지개 반사를 갖고 있으면
+    // 반사해서 총이 대신 부서지고, 종 판정은 평소대로 이어진다(실탄으로 치지 않는다).
+    let revolver: { fired: 'blank' | 'live' | 'reflected'; blanks: number } | undefined;
+    let revolverBroken = false;
+    if (this.revolver && mined) {
+      this.revolver = null;
+      revolverBroken = true;
+    } else if (this.revolver) {
       const live = pickIndex(this.random, this.revolver.blanks + ROULETTE_LIVE) < ROULETTE_LIVE;
       if (live) {
-        revolver = { fired: 'live', blanks: this.revolver.blanks };
+        const reflected = this.skills.consumeSkill(userId, SkillId.RAINBOW_REFLECT);
+        revolver = { fired: reflected ? 'reflected' : 'live', blanks: this.revolver.blanks };
         this.revolver = null;
       } else {
         this.revolver.blanks--;
@@ -341,8 +370,6 @@ export class Game {
       }
     }
     const shot = revolver?.fired === 'live';
-    // 지뢰: 5개를 맞춰도 터져서 카드가 모두 종 밑으로 간다. 성공도 오발도 아니라 기록·성공 횟수에 넣지 않는다.
-    const mined = success && this.mineBy !== null;
     // 지뢰가 터지거나, 맞게 친 종에서 실탄이 나오면 성공도 오발도 아니다: 테이블 카드만 종 밑으로 간다.
     // 틀리게 친 종은 실탄이 나와도 평소 오발이다(테이블 카드는 오발 처리로도 종 밑에 간다).
     const collected = mined || (shot && success);
@@ -384,8 +411,10 @@ export class Game {
       this.pile.push(...cards);
       movedCards = cards.length;
     }
-    // 판정이 났다: 테이블에 남은 과일 6개 카드는 성공·오발과 상관없이 사라진다.
+    // 판정이 났다: 테이블에 남은 과일 6개 카드는 성공·오발과 상관없이 사라지고, 원래 카드는 낸 사람에게 돌아온다.
+    // 탈락 판정(eliminateEmpty)보다 먼저 돌려줘야 마지막 카드로 낸 사람이 원래 카드를 받아 탈락하지 않는다.
     this.table.discardSpecial();
+    this.returnOriginals();
     // 판정이 났으니 라운드가 끝난다: 아마테라스·맞은 손도 풀린다.
     this.burning.clear();
     this.smashed.clear();
@@ -411,6 +440,7 @@ export class Game {
       totals,
       ...(mined ? { mined: true as const } : {}),
       ...(revolver ? { revolver } : {}),
+      ...(revolverBroken ? { revolverBroken: true as const } : {}),
       ...(fake ? { fake: true as const } : {}),
       ...(!success && !collected
         ? { penaltyCards: penaltyRecipients.length, penaltyRecipients }
@@ -534,6 +564,8 @@ export class Game {
     this.hacked.clear();
     this.mineBy = null;
     this.bellMove = null;
+    this.bellMoveStack = 0;
+    this.resetAt = null;
     this.timeStop = null;
     this.bellBreak = null;
     this.rat = null;
@@ -708,7 +740,9 @@ export class Game {
     expectedSkillId?: SkillId,
   ): GameAction | null {
     if (this.phase !== GameStatus.PLAYING) throw new GameRuleError(ErrorCode.GAME_ENDED);
-    if (this.skills.selection) return null;
+    this.settleReset(this.time(now));
+    // 스킬 선택 중이거나 안해 연출 중에는 조용히 무시한다.
+    if (this.skills.selection || this.resetAt !== null) return null;
     if (!Number.isInteger(slot) || slot < 0) throw new GameRuleError(ErrorCode.VALIDATION_FAILED);
     const skillId = this.skills.inventory(userId).list()[slot];
     if (!skillId || (expectedSkillId !== undefined && expectedSkillId !== skillId))
@@ -776,7 +810,8 @@ export class Game {
       gameId: this.id,
       slots: this.skills.inventory(userId).list(),
       ...(this.ratResults.has(userId) ? { ratResult: this.ratResults.get(userId) } : {}),
-      hackKey: this.hacked.get(userId) ?? null,
+      hackKey: this.hacked.get(userId)?.bellKey ?? null,
+      hackPlayKey: this.hacked.get(userId)?.playKey ?? null,
       pick:
         selection && role
           ? {
@@ -892,6 +927,7 @@ export class Game {
         ) as 1 | 2 | 3,
       })),
       revolver: this.revolver ? this.revolverPublic(this.revolver) : null,
+      ...(this.resetAt !== null ? { resetAt: this.resetAt } : {}),
       burning: [...this.burning],
       skillPick: this.skills.selection
         ? {
@@ -944,7 +980,7 @@ export class Game {
     userId: number,
     now: number,
     targetUserId?: number,
-  ): { ratCrushed?: true; ratMined?: true } | void {
+  ): { ratCrushed?: true; ratMined?: true; shellBroken?: true; revolverBroken?: true } | void {
     switch (skillId) {
       case SkillId.SPARKLE_CARD:
         // 카드를 내기 전에 다시 쓰면 단계가 올라간다.
@@ -972,22 +1008,40 @@ export class Game {
         this.playedAt = now;
         break;
       case SkillId.BELL_BREAK: {
-        // 5~20초(1초 단위) 동안 아무도 종을 칠 수 없다. 이미 부서져 있으면 더 늦게 끝나는 쪽을 따른다.
+        // 종 위의 리볼버는 실탄 여부와 상관없이 함께 부서진다.
+        const effect: { revolverBroken?: true; shellBroken?: true } = {};
+        if (this.revolver) {
+          this.revolver = null;
+          effect.revolverBroken = true;
+        }
+        // 종 야바위 중이면 가짜 종만 부서져 사라지고 진짜 종은 정상으로 남는다(야바위는 끝, 종은 못 치는 시간이 없다).
+        if (this.shellAt(now)) {
+          this.shell = null;
+          return { ...effect, shellBroken: true };
+        }
+        // 5~15초(1초 단위) 동안 아무도 종을 칠 수 없다. 이미 부서져 있으면 더 늦게 끝나는 쪽을 따른다.
         const seconds = (BELL_BREAK_MAX_MS - BELL_BREAK_MIN_MS) / 1000 + 1;
         const endsAt = now + BELL_BREAK_MIN_MS + pickIndex(this.random, seconds) * 1000;
-        this.bellBreak = { endsAt: Math.max(endsAt, this.bellBreak?.endsAt ?? 0) };
+        const current = this.bellBrokenAt(now) ? this.bellBreak : null;
+        if (!current || current.endsAt < endsAt) this.bellBreak = { endsAt };
         if (this.rat) {
           this.finishRat('crushed', now);
-          return { ratCrushed: true };
+          return { ...effect, ratCrushed: true };
         }
+        return effect.revolverBroken ? effect : undefined;
+      }
+      case SkillId.HACK: {
+        // 같은 라운드에 같은 대상에게 쌓인다: 1번 종 키, 2번부터 카드 내기 키도, 3번에 보유 스킬 다시 뽑기(한 번).
+        // 4번째부터는 두 키만 다시 섞인다. 라운드가 끝나면 모두 풀린다.
+        const stack = (this.hacked.get(targetUserId!)?.stack ?? 0) + 1;
+        const bellKey = BELL_MOVE_KEYS[pickIndex(this.random, BELL_MOVE_KEYS.length)];
+        const rest = BELL_MOVE_KEYS.filter((key) => key !== bellKey);
+        const playKey =
+          stack >= HACK_PLAY_KEY_STACK ? rest[pickIndex(this.random, rest.length)] : null;
+        this.hacked.set(targetUserId!, { stack, bellKey, playKey });
+        if (stack === HACK_REROLL_STACK) this.skills.reroll(targetUserId!);
         break;
       }
-      case SkillId.HACK:
-        this.hacked.set(
-          targetUserId!,
-          BELL_MOVE_KEYS[pickIndex(this.random, BELL_MOVE_KEYS.length)],
-        );
-        break;
       case SkillId.RAT:
         this.ratImpact = undefined;
         // 지뢰가 깔려 있으면 쥐가 밟아 죽고 지뢰도 사라진다.
@@ -1030,7 +1084,9 @@ export class Game {
         this.rewindRound(now);
         break;
       case SkillId.RESET:
-        this.restart(now);
+        // 화면이 날아가는 연출이 끝난 뒤(`settleReset`) 처음부터 다시 시작한다. 그때까지 입력이 막히고 턴 타이머는 미룬다.
+        this.resetAt = now + RESET_FLING_MS;
+        this.deadline = this.resetAt + TURN_TIME_MS;
         break;
       case SkillId.HAND_SMASH:
         // 가장 최근에 종 판정을 낸 사람의 손이 부서진다(창이 닫히면 쓸 수 없으므로 반드시 있다).
@@ -1049,7 +1105,20 @@ export class Game {
           this.newTurn(now);
         }
         break;
-      case SkillId.BELL_MOVE:
+      case SkillId.BELL_MOVE: {
+        // 종이 옮겨져 있는 동안 쓴 횟수를 쌓는다. 옮기기가 끝난 뒤에 쓰면 1부터 다시 센다.
+        const moving = this.bellMove !== null && now < this.bellMove.endsAt;
+        this.bellMoveStack = moving ? this.bellMoveStack + 1 : 1;
+        if (this.bellMoveStack >= BELL_FLING_STACK) {
+          // 연타: 종이 화면 밖으로 날아가 3~5초(1초 단위) 동안 안 보이고 아무도 칠 수 없다(옮기기 효과는 끝난다).
+          this.bellMove = null;
+          this.bellMoveStack = 0;
+          const seconds = (BELL_FLING_MAX_MS - BELL_FLING_MIN_MS) / 1000 + 1;
+          const endsAt = now + BELL_FLING_MIN_MS + pickIndex(this.random, seconds) * 1000;
+          const current = this.bellBrokenAt(now) ? this.bellBreak : null;
+          if (!current || current.endsAt < endsAt) this.bellBreak = { endsAt, flung: true };
+          break;
+        }
         // 모두 같은 자리·같은 키. 다시 쓰면 새로 정해 시간을 다시 센다.
         this.bellMove = {
           position: pickIndex(this.random, BELL_MOVE_POSITIONS),
@@ -1057,6 +1126,7 @@ export class Game {
           endsAt: now + BELL_MOVE_MS,
         };
         break;
+      }
       default:
         throw new Error(`Skill effect not implemented: ${skillId}`);
     }
@@ -1068,6 +1138,8 @@ export class Game {
   }
   private remove(player: GamePlayer, departed: boolean, advanceRound = true): void {
     this.pile.push(...player.eliminate(departed), ...this.table.remove(player.userId));
+    // 나가는 사람 몫의 원래 카드는 돌려받을 수 없으므로 보관 스택으로 간다.
+    this.returnOriginals();
     if (this.rat?.userId === player.userId) this.finishRat('missed', this.clock);
     this.out.push(player.userId);
     this.skills.clear(player.userId);
@@ -1089,6 +1161,22 @@ export class Game {
   private advanceRound(): void {
     if (this.roundNumber % SKILL_PICK_EVERY === 0) this.skillDue = true;
     this.roundNumber++;
+  }
+  /**
+   * 테이블을 떠난 과일 6개 카드가 대신했던 원래 카드를 낸 사람의 덱 맨 아래로 돌려준다.
+   * 이미 탈락·이탈한 사람이면 보관 스택으로 간다.
+   */
+  private returnOriginals(): void {
+    for (const { userId, card } of this.table.drainReturned()) {
+      const owner = this.activePlayerOrNull(userId);
+      if (!owner) {
+        this.pile.push(card);
+        continue;
+      }
+      owner.take([card]);
+      // 마지막 카드로 낸 특수 카드였다면 덱이 다시 생겼으므로 덱이 떨어진 사람 목록에서 뺀다.
+      this.emptied = this.emptied.filter((id) => id !== userId);
+    }
   }
   private markEmptied(userId: number): void {
     this.emptied = [...this.emptied.filter((id) => id !== userId), userId];
@@ -1134,6 +1222,19 @@ export class Game {
   }
   get ratDeadline(): number | null {
     return this.rat?.endsAt ?? null;
+  }
+  /** 안해 연출이 끝나 게임을 다시 시작해야 하는 서버 시각. 없으면 null */
+  get resetDeadline(): number | null {
+    return this.phase === GameStatus.PLAYING ? this.resetAt : null;
+  }
+  /** 방 타이머 또는 마감 뒤 첫 명령이 처음부터 다시 시작한다. 시작했으면 true */
+  settleReset(now: number): boolean {
+    if (this.phase !== GameStatus.PLAYING || this.resetAt === null || now < this.resetAt)
+      return false;
+    this.resetAt = null;
+    this.restart(now);
+    this.revision++;
+    return true;
   }
   /** 방 타이머 또는 마감 뒤 첫 명령이 카드를 한 번만 넘긴다. */
   settleRat(now: number): boolean {
@@ -1198,6 +1299,7 @@ export class Game {
     this.phase = GameStatus.ENDED;
     this.skills.cancelSelection();
     this.bellMove = null;
+    this.resetAt = null;
     this.timeStop = null;
     this.bellBreak = null;
     this.rat = null;

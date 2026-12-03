@@ -2,7 +2,9 @@
 .shot-screen,
 .shot-hurt {
   position: absolute;
-  inset: 0;
+  /* 화면이 늘어난 만큼 보드 둘레까지 덮는다 */
+  inset: calc((var(--stage-height, 900px) - 900px) / -2)
+    calc((var(--stage-width, 1440px) - 1440px) / -2);
   pointer-events: none;
 }
 .shot-screen {
@@ -130,7 +132,9 @@
   transform-origin: center;
   animation: shot-shell 0.75s cubic-bezier(0.3, 0.6, 0.6, 1) 0.76s forwards;
 }
+/* 보드 밖으로 넓힌 번쩍임이 잘리지 않게 하고 흔든다 */
 .game-board:has(> .shot-impact) {
+  overflow: visible;
   animation: shot-shake 0.5s linear 0.98s;
 }
 @keyframes shot-screen {

@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 interface GameShortcuts {
   /** J: 내 차례에 카드 내기 */
   j?: () => void;
+  /** 해킹을 2번 이상 당해 J 대신 쓰는 카드 내기 키(예: `K`). 있으면 J는 쓰지 않는다 */
+  playKey?: string;
   /** Space: 종 누르기 */
   space?: () => void;
   /** Q·W·E: 스킬 슬롯 0·1·2 사용 */
@@ -42,13 +44,14 @@ export function useGameShortcuts(shortcuts: GameShortcuts) {
           event.code === `Digit${entry.key}` ||
           (event.code === `Numpad${entry.key}` && event.key === entry.key),
       );
+      const playKey = latest.current.playKey;
       const handler = shellBell
         ? shellBell.run
         : bell && event.code === bell.code
           ? bell.run
           : event.code === 'Space'
             ? latest.current.space
-            : event.code === 'KeyJ'
+            : event.code === (playKey ? `Key${playKey}` : 'KeyJ')
               ? latest.current.j
               : slot >= 0 && skill
                 ? () => skill(slot)

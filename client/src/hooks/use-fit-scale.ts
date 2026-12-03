@@ -8,6 +8,8 @@ export interface FitScale {
    * 좌우 여백 없이 창 폭을 모두 채운다. 기준 비율보다 좁으면 기준 폭 그대로다.
    */
   stageWidth: number;
+  /** 같은 방식의 화면 높이. 창이 기준 비율보다 세로로 길면 기준 높이보다 커져 위아래 여백 없이 채운다 */
+  stageHeight: number;
 }
 
 /** 컨테이너 실제 크기와 모바일의 보이는 영역 중 작은 크기로 맞춘다. */
@@ -16,7 +18,7 @@ export function useFitScale(
   height: number,
   container: RefObject<HTMLDivElement | null>,
 ): FitScale {
-  const [fit, setFit] = useState<FitScale>({ scale: 0, stageWidth: width });
+  const [fit, setFit] = useState<FitScale>({ scale: 0, stageWidth: width, stageHeight: height });
   useLayoutEffect(() => {
     const measure = () => {
       const element = container.current;
@@ -29,10 +31,13 @@ export function useFitScale(
       );
       const scale = Math.max(0, Math.min(availableWidth / width, availableHeight / height));
       const stageWidth = scale > 0 ? Math.max(width, availableWidth / scale) : width;
+      const stageHeight = scale > 0 ? Math.max(height, availableHeight / scale) : height;
       setFit((current) =>
-        current.scale === scale && current.stageWidth === stageWidth
+        current.scale === scale &&
+        current.stageWidth === stageWidth &&
+        current.stageHeight === stageHeight
           ? current
-          : { scale, stageWidth },
+          : { scale, stageWidth, stageHeight },
       );
     };
     const observer = new ResizeObserver(measure);
