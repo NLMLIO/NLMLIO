@@ -153,7 +153,18 @@ export interface GameView {
   /** 러시안 룰렛: 종 위에 올려 둔 리볼버의 남은 탄 */
   glint?: number;
   knocked?: { key: number; target: string };
-  shot?: { key: number; fired: 'blank' | 'live'; target: string };
+  /** `reflected`: 실탄을 맞은 사람이 무지개 반사로 튕겨 총이 대신 부서진다 */
+  shot?: { key: number; fired: 'blank' | 'live' | 'reflected'; target: string };
+  /** 방금 리볼버가 부서졌다(종 부수기·지뢰·무지개 반사): 종 위 잔해 연출 */
+  revolverWreck?: { key: number; delay: number; reflected?: boolean };
+  /** 종 야바위 중 종 부수기로 가짜 종이 부서졌다(진짜 종만 남는다): 4개 종이 깨지는 연출 */
+  shellBreak?: { key: number };
+  /** 종이 종 옮기기 연타로 화면 밖으로 날아가 안 보인다(부서진 게 아니다) */
+  bellFlung?: boolean;
+  /** 해킹을 2번 이상 당했을 때 J 대신 쓰는 새 카드 내기 키(나에게만 보인다). 다음 판정까지 */
+  hackPlayKey?: string;
+  /** 안해: 화면의 모든 것이 사방으로 날아가는 중. 끝나면 게임이 처음부터 다시 시작한다 */
+  resetting?: { key: number };
   /** 방금 지뢰가 터졌다: 종 위 폭발 연출 */
   blast?: { key: number };
   revolver?: { blanks: number; live: number };
@@ -174,7 +185,7 @@ export interface GameView {
   /** 내가 지금 카드·종을 못 한다(시간 정지 중 쓴 사람이 아님, 또는 아마테라스) */
   frozen?: 'time-stop' | 'amaterasu';
   /** 침 뱉기를 맞았다: 내 화면이 가려졌다가 흘러내린다 */
-  spits?: { key: number; layer: number }[];
+  spits?: { key: number; layer: number; draining?: boolean }[];
 }
 
 export interface TimeStopView {
@@ -210,6 +221,9 @@ export interface SkillCastView {
   /** 무지개 반사로 막아 낸 사람들의 닉네임(막은 순서). 있으면 target은 마지막으로 반사를 맞은 사람이다 */
   reflectedBy?: string[];
   reflectedById?: string[];
+  /** 종 부수기가 야바위 가짜 종을 부쉈다 / 리볼버를 부쉈다 */
+  shellBroken?: true;
+  revolverBroken?: true;
 }
 
 export interface SkillTargeting {

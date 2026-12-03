@@ -11,7 +11,12 @@ import {
 import type { SkillGrade } from '@nlmlio/shared';
 import { SkillBook, SkillRuleError } from '../../src/domain/skill/skill-book';
 import { SkillInventory } from '../../src/domain/skill/skill-inventory';
-import { gradeProbabilities, rollCandidates, skillPool } from '../../src/domain/skill/skill-roll';
+import {
+  gradeProbabilities,
+  rerollSameGrade,
+  rollCandidates,
+  skillPool,
+} from '../../src/domain/skill/skill-roll';
 
 /** 미리 정한 값을 차례로 돌려주는 난수. 끝나면 마지막 값을 반복한다. */
 const sequence = (...values: number[]) => {
@@ -114,6 +119,22 @@ describe('후보 3칸 뽑기', () => {
     expect(((counts.get(1) ?? 0) / (rounds * 3)) * 100).toBeLessThan(52);
     expect(((counts.get(2) ?? 0) / (rounds * 3)) * 100).toBeGreaterThan(28);
     expect(((counts.get(2) ?? 0) / (rounds * 3)) * 100).toBeLessThan(32);
+  });
+  it('해킹 3번째 다시 뽑기는 같은 등급의 다른 스킬로만 바뀐다(009-05)', () => {
+    let seed = 11;
+    const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    for (const skill of skillPool(RoomRole.PLAYER)) {
+      const alternatives = skillPool(RoomRole.PLAYER).filter(
+        (other) => other.grade === skill.grade && other.id !== skill.id,
+      );
+      for (let round = 0; round < 50; round++) {
+        const next = rerollSameGrade(RoomRole.PLAYER, skill.id, random);
+        expect(skillById(next).grade).toBe(skill.grade);
+        // 바꿀 스킬이 있는 등급은 반드시 바뀌고, 없는 등급은 그대로다
+        if (alternatives.length) expect(next).not.toBe(skill.id);
+        else expect(next).toBe(skill.id);
+      }
+    }
   });
 });
 

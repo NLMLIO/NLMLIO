@@ -875,7 +875,10 @@ body:has(.scene-switcher) .skill-cast {
   font-size: 16px;
 }
 
-/* 침 뱉기(24): 침이 3초 동안 화면을 가렸다가 3초 동안 흘러내린다. 조작은 막지 않는다 */
+/*
+ * 침 뱉기(24): 침이 화면을 가리고 있다가 끝나기 3초 전(`is-draining`)부터 흘러내린다. 조작은 막지 않는다.
+ * 가리는 시간은 쌓일 수 있어(플레이어의 침) 시간으로 정하는 애니메이션이 아니라 `is-draining` 클래스로 나눈다.
+ */
 .spit {
   position: absolute;
   inset: 0;
@@ -907,7 +910,10 @@ body:has(.scene-switcher) .skill-cast {
   box-shadow:
     inset 0 -6px 14px rgba(255, 255, 255, 0.35),
     0 4px 16px rgba(0, 0, 0, 0.35);
-  animation: spit-blob calc(var(--spit-cover) + var(--spit-drip)) ease-out both;
+  animation: spit-in 0.3s ease-out both;
+}
+.spit.is-draining .spit-blob {
+  animation: spit-out var(--spit-drip) ease-out both;
 }
 .spit-shine {
   position: absolute;
@@ -925,33 +931,38 @@ body:has(.scene-switcher) .skill-cast {
   background: linear-gradient(180deg, rgba(190, 198, 208, 0.85), rgba(238, 242, 246, 0.92));
   border-radius: 10px;
   transform-origin: top;
-  animation: spit-drip calc(var(--spit-cover) + var(--spit-drip)) ease-in both;
+  /* 가리는 동안에는 보이지 않고, 흘러내릴 때만 나타난다 */
+  opacity: 0;
 }
-@keyframes spit-blob {
-  0% {
+.spit.is-draining .spit-drip {
+  animation: spit-drip var(--spit-drip) ease-in both;
+}
+@keyframes spit-in {
+  from {
     opacity: 0;
     transform: scale(0.7);
   }
-  5% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
+  to {
     opacity: 1;
     transform: none;
   }
-  100% {
+}
+@keyframes spit-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
     opacity: 0;
     transform: translateY(46px) scaleY(1.12);
   }
 }
 @keyframes spit-drip {
-  0%,
-  48% {
+  0% {
     opacity: 0;
     transform: scaleY(0.05);
   }
-  60% {
+  20% {
     opacity: 1;
     transform: scaleY(1);
   }
@@ -995,7 +1006,9 @@ body:has(.scene-switcher) .skill-cast {
 
 /* 개발 서버 미리보기에서는 연출을 멈춰 한 장면으로 보여 준다 */
 body:has(.scene-switcher) .spit-blob,
+body:has(.scene-switcher) .spit.is-draining .spit-blob,
 body:has(.scene-switcher) .spit-drip,
+body:has(.scene-switcher) .spit.is-draining .spit-drip,
 body:has(.scene-switcher) .seat-flame {
   animation: none;
 }
@@ -1116,5 +1129,127 @@ body:has(.scene-switcher) .seat-flame {
 @media (prefers-reduced-motion: reduce) {
   .bell-shell-bell {
     animation: none;
+  }
+}
+
+/*
+ * 종 옮기기 연타(2026-12-02): 종이 웅크렸다가 화면 밖으로 날아가 3~5초 동안 보이지 않는다.
+ * 날아가는 연출은 한 번만 재생하고(요소가 계속 남아 있어 다시 트는 일이 없다) 끝나면 투명하게 남는다.
+ */
+.bell.is-flung > .bell-button .bell-flung {
+  animation: bell-fling 1.1s cubic-bezier(0.4, 0, 0.9, 0.5) both;
+}
+@keyframes bell-fling {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+  14% {
+    translate: 0 9px;
+    scale: 0.88;
+  }
+  100% {
+    opacity: 0;
+    translate: 520px -640px;
+    rotate: 1080deg;
+    scale: 0.3;
+  }
+}
+
+/*
+ * 종 야바위 중 종 부수기(2026-12-02): 네 종 가운데 가짜 세 개는 깨져 흩어지고 하나만 제자리에 남는다.
+ * 연출이 끝나면 야바위 종은 사라지고 원래 종이 돌아온다.
+ */
+.bell-shell.is-breaking {
+  animation: shell-break-fade 1.6s both;
+}
+.bell-shell.is-breaking .bell-shell-bell {
+  animation: none;
+  pointer-events: none;
+}
+.bell-shell.is-breaking .bell-shell-bell[data-fate='broken'] {
+  animation: shell-shatter 1s ease-in 0.2s both;
+}
+.bell-shell.is-breaking .bell-shell-bell[data-fate='broken']:nth-child(1) {
+  --fx: -210px;
+  --fy: -150px;
+  --fr: -420deg;
+}
+.bell-shell.is-breaking .bell-shell-bell[data-fate='broken']:nth-child(2) {
+  --fx: 230px;
+  --fy: -120px;
+  --fr: 380deg;
+}
+.bell-shell.is-breaking .bell-shell-bell[data-fate='broken']:nth-child(3) {
+  --fx: -180px;
+  --fy: 190px;
+  --fr: -310deg;
+}
+.bell-shell.is-breaking .bell-shell-bell[data-fate='broken']:nth-child(4) {
+  --fx: 200px;
+  --fy: 200px;
+  --fr: 340deg;
+}
+.bell-shell.is-breaking .bell-shell-bell[data-fate='spared'] img {
+  animation: shell-spare 1.2s ease-out both;
+}
+.bell:has(> .bell-shell.is-breaking) > .bell-button img {
+  animation: shell-bell-return 1.6s both;
+}
+@keyframes shell-shatter {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+    filter: none;
+  }
+  18% {
+    translate: -5px 0;
+    rotate: -7deg;
+    scale: 1.1;
+    filter: brightness(1.8);
+  }
+  32% {
+    translate: 5px 0;
+    rotate: 7deg;
+    scale: 1.12;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--fx) var(--fy);
+    rotate: var(--fr);
+    scale: 0.3;
+  }
+}
+@keyframes shell-spare {
+  0%,
+  100% {
+    scale: 1;
+    filter: none;
+  }
+  30% {
+    scale: 1.12;
+    filter: drop-shadow(0 0 14px #c6f432);
+  }
+}
+@keyframes shell-break-fade {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes shell-bell-return {
+  0%,
+  72% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
   }
 }

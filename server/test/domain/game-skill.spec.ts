@@ -14,7 +14,7 @@ import {
   TIME_STOP_MS,
   TURN_TIME_MS,
 } from '@nlmlio/shared';
-import { SkillId } from '@nlmlio/shared';
+import { RESET_FLING_MS, SkillId } from '@nlmlio/shared';
 import { Card, Deck } from '../../src/domain/card/deck';
 import { Table } from '../../src/domain/game/table';
 import { Game, GameRuleError } from '../../src/domain/game/game';
@@ -401,10 +401,11 @@ describe('스킬 효과: 과일 6개 카드(FUNC-009-05)', () => {
     expect(game.snapshot().players[1].topCard).not.toHaveProperty('special');
   });
 
-  it('딸기 합이 6 이상이라 5가 되지 못한다: 오발이면 특수 카드가 사라지고 보관 스택에도 가지 않는다', () => {
+  it('딸기 합이 6 이상이라 5가 되지 못한다: 오발이면 특수 카드는 사라지고 원래 카드는 낸 사람에게 돌아온다', () => {
     const game = start(2, sixRandom());
     const at = holdSkills(game);
     const before = totalCards(game);
+    const handBefore = game.checkpoint().players[0].hand;
     game.useSkill(1, 0, undefined, at + 1);
     game.play(1, game.turnId, at + 2);
     game.play(2, game.turnId, at + 3);
@@ -413,12 +414,20 @@ describe('스킬 효과: 과일 6개 카드(FUNC-009-05)', () => {
     const state = game.checkpoint();
     expect(state.players[0].table).toEqual([]);
     expect(state.pile.some((code) => code.endsWith('*'))).toBe(false);
-    // 오발자의 카드 1장은 상대에게 가고, 테이블은 모두 비워진다. 특수 카드(와 그 자리의 원래 카드)는 사라진다.
-    expect(totalCards(game)).toBe(before - 1);
+    // 특수 카드는 어디에도 남지 않고, 카드는 한 장도 줄지 않는다.
+    expect(
+      [...state.pile, ...state.players.flatMap((player) => [...player.hand, ...player.table])].some(
+        (code) => code.endsWith('*'),
+      ),
+    ).toBe(false);
+    expect(totalCards(game)).toBe(before);
+    // 낸 사람은 낸 카드(원래 카드)를 덱 맨 아래로 돌려받는다. 오발 벌칙으로 상대에게 1장도 받는다.
+    expect(state.players[0].hand).toHaveLength(handBefore.length + 1);
+    expect(state.players[0].hand.at(-1)).toBe(handBefore[0]);
     expect(game.snapshot().players[1].topCard).toBeNull();
   });
 
-  it('성공 판정이 나도 승자가 가져가지 않고 사라진다(테이블 아래 깔려 있어도)', () => {
+  it('성공 판정이 나도 승자가 특수 카드는 가져가지 않고, 원래 카드는 낸 사람이 돌려받는다', () => {
     const game = start(2, sixRandom());
     const at = holdSkills(game);
     const before = totalCards(game);
@@ -430,14 +439,41 @@ describe('스킬 효과: 과일 6개 카드(FUNC-009-05)', () => {
     const winnerHand = game.checkpoint().players[0].hand.length;
     expect(game.ring(1, game.turnSeq, at + 6)).toMatchObject({ kind: 'bell', success: true });
     const state = game.checkpoint();
-    // 가져간 카드는 일반 카드 4장(2·3·2·3 중 테이블의 4장)에서 특수 카드가 빠진 3장이다.
-    expect(state.players[0].hand.length).toBe(winnerHand + 3);
+    // 가져간 카드는 일반 카드 4장(2·3·2·3 중 테이블의 4장)에서 특수 카드가 빠진 3장이고, 원래 카드 1장이 돌아온다.
+    expect(state.players[0].hand.length).toBe(winnerHand + 3 + 1);
     expect(
       [...state.pile, ...state.players.flatMap((player) => player.hand)].some((code) =>
         code.endsWith('*'),
       ),
     ).toBe(false);
-    expect(totalCards(game)).toBe(before - 1);
+    expect(totalCards(game)).toBe(before);
+  });
+
+  it('마지막 카드로 낸 특수 카드가 사라져도 원래 카드가 돌아와 탈락하지 않는다', () => {
+    // 각자 카드 1장씩: 1번은 딸기 2(특수 카드가 됨), 2번은 딸기 3
+    const game = start(2, sixRandom(), alternating(2, 1));
+    const at = holdSkills(game);
+    game.useSkill(1, 0, undefined, at + 1);
+    game.play(1, game.turnId, at + 2);
+    game.play(2, game.turnId, at + 3);
+    expect(game.snapshot().players[0].handCount).toBe(0);
+    expect(game.ring(2, game.turnSeq, at + 4)).toMatchObject({ kind: 'bell', success: false });
+    const [first, second] = game.snapshot().players;
+    // 1번은 원래 카드를 돌려받아 살아남고, 덱이 없는 2번만 탈락해 게임이 끝난다.
+    expect(first).toMatchObject({ status: 'ACTIVE', handCount: 1 });
+    expect(second).toMatchObject({ status: 'ELIMINATED', handCount: 0 });
+  });
+
+  it('특수 카드를 낸 사람이 나가면 원래 카드는 보관 스택으로 간다', () => {
+    const game = start(3, sixRandom());
+    const at = holdSkills(game);
+    const before = totalCards(game);
+    game.useSkill(1, 0, undefined, at + 1);
+    game.play(1, game.turnId, at + 2);
+    game.depart(1, at + 3);
+    const state = game.checkpoint();
+    expect(state.pile.some((code) => code.endsWith('*'))).toBe(false);
+    expect(totalCards(game)).toBe(before);
   });
 
   it('특수 카드를 내기 전에 탈락하면 예약이 사라진다', () => {
@@ -699,7 +735,7 @@ describe('스킬 효과: 숫자 바꾸기(FUNC-009-05)', () => {
     expect(card.count).toBe(6);
     expect(card.canBoost).toBe(false);
     expect(new Card(Fruit.BANANA, 3, true).canBoost).toBe(false);
-    expect(Card.six(Fruit.LIME).canBoost).toBe(false);
+    expect(Card.six(new Card(Fruit.LIME, 1)).canBoost).toBe(false);
     const table = new Table([1]);
     const lime = new Card(Fruit.LIME, 2);
     table.play(1, lime);
@@ -712,7 +748,7 @@ describe('스킬 효과: 숫자 바꾸기(FUNC-009-05)', () => {
 });
 
 describe('스킬 효과: 종 부수기(FUNC-009-05)', () => {
-  it('5~20초 동안 아무도 종을 칠 수 없고(쓴 사람도), 카드는 낼 수 있다', () => {
+  it('5~15초 동안 아무도 종을 칠 수 없고(쓴 사람도), 카드는 낼 수 있다', () => {
     const game = start(2, bellBreakRandom());
     const at = holdSkills(game);
     game.useSkill(1, 0, undefined, at + 1);
@@ -1555,6 +1591,19 @@ describe('스킬 효과: 안해(FUNC-009-05)', () => {
       'ACTIVE',
     ]);
     expect(game.useSkill(2, 0, undefined, at)).toMatchObject({ skillId: SkillId.RESET });
+    // 연출이 끝나기 전에는 아무것도 바뀌지 않고 입력이 막힌다
+    expect(game.snapshot().resetAt).toBe(at + RESET_FLING_MS);
+    expect(game.eliminatedIds).toEqual([1]);
+    expect(game.resetDeadline).toBe(at + RESET_FLING_MS);
+    expect(game.settleReset(at + RESET_FLING_MS - 1)).toBe(false);
+    expect(game.play(2, game.turnId, at + 1)).toBeNull();
+    // 쓴 스킬은 바로 소모되고, 연출 중에는 다른 사람도 스킬을 쓸 수 없다
+    expect(game.skillState(2).slots).toEqual([]);
+    expect(game.useSkill(3, 0, undefined, at + 2)).toBeNull();
+    expect(game.skillState(3).slots).toEqual([SkillId.RESET]);
+    expect(game.settleReset(at + RESET_FLING_MS)).toBe(true);
+    expect(game.snapshot().resetAt).toBeUndefined();
+    expect(game.resetDeadline).toBeNull();
     expect(game.eliminatedIds).toEqual([]);
     expect(game.snapshot().players.map((player) => player.status)).toEqual([
       'ACTIVE',
@@ -1578,6 +1627,7 @@ describe('스킬 효과: 안해(FUNC-009-05)', () => {
     game.depart(3, at + 1);
     expect(game.eliminatedIds).toEqual([3]);
     expect(game.useSkill(2, 0, undefined, at + 2)).toMatchObject({ skillId: SkillId.RESET });
+    game.settleReset(at + 2 + RESET_FLING_MS);
     expect(game.eliminatedIds).toEqual([3]);
     expect(game.snapshot().players.map((player) => player.status)).toEqual([
       'ACTIVE',
@@ -1592,6 +1642,7 @@ describe('스킬 효과: 안해(FUNC-009-05)', () => {
     const { game, at } = eliminateFirst();
     game.releaseSkills(1, at);
     expect(game.useSkill(2, 0, undefined, at + 1)).toMatchObject({ skillId: SkillId.RESET });
+    game.settleReset(at + 1 + RESET_FLING_MS);
     expect(game.eliminatedIds).toEqual([1]);
     expect(game.snapshot().players.map((player) => player.status)).toEqual([
       'ELIMINATED',
@@ -1604,12 +1655,13 @@ describe('스킬 효과: 안해(FUNC-009-05)', () => {
   it('모두의 스킬이 사라지고 처음처럼 스킬 선택을 다시 열어 하나씩 지급한다', () => {
     const { game, at } = eliminateFirst();
     game.useSkill(2, 0, undefined, at);
+    game.settleReset(at + RESET_FLING_MS);
     for (const id of game.userIds) expect(game.skillState(id).slots).toEqual([]);
     expect(game.skillPickOpensAt).not.toBeNull();
-    expect(game.openSkillPick([], at + 1)).toBe(true);
+    expect(game.openSkillPick([], at + RESET_FLING_MS + 1)).toBe(true);
     // 되살아난 1번도 플레이어로 선택에 참여한다
     expect(game.skillState(1).pick?.role).toBe('PLAYER');
-    for (const id of game.userIds) game.chooseSkill(id, { slot: 0 }, at + 10);
+    for (const id of game.userIds) game.chooseSkill(id, { slot: 0 }, at + RESET_FLING_MS + 10);
     for (const id of game.userIds) expect(game.skillState(id).slots).toHaveLength(1);
   });
 
@@ -1626,6 +1678,7 @@ describe('스킬 효과: 안해(FUNC-009-05)', () => {
       kind: 'skill',
       skillId: SkillId.RESET,
     });
+    game.settleReset(at + ROUND_RESULT_MS + 4 + RESET_FLING_MS);
     const state = game.checkpoint();
     expect(game.snapshot().skillSuccesses).toBe(0);
     expect(game.skillState(1).slots).toEqual([]);

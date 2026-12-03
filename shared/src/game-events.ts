@@ -144,6 +144,8 @@ export interface GameSnapshot {
   smashed: SmashedHand[];
   /** 러시안 룰렛: 종 위에 올려 둔 리볼버. 없으면 null */
   revolver: RevolverPublic | null;
+  /** 안해를 썼다: 이 서버 시각에 게임이 처음부터 다시 시작한다. 그때까지 화면이 날아가고 입력이 막힌다 */
+  resetAt?: number;
 }
 /** 손 개 쌔게 내려치기를 맞은 손. 자기 카드를 3장 낼 때마다 단계가 하나 내려가고, 0이 되거나 라운드가 끝나면 풀린다 */
 export interface SmashedHand {
@@ -174,7 +176,9 @@ export type GameAction =
       /** 지뢰가 터졌다: 5개를 맞췄지만 카드가 모두 종 밑으로 갔다. 성공도 오발도 아니다 */
       mined?: true;
       /** 종 위 리볼버가 발사됐다. 실탄이면 테이블 카드가 모두 종 밑으로 가고 성공도 오발도 아니다 */
-      revolver?: { fired: 'blank' | 'live'; blanks: number };
+      revolver?: { fired: 'blank' | 'live' | 'reflected'; blanks: number };
+      /** 지뢰가 터지면서 리볼버가 함께 부서졌다(발사하지 않는다) */
+      revolverBroken?: true;
       /** 종 야바위 중 가짜 종을 눌러 오발로 처리됐다 */
       fake?: true;
     }
@@ -192,6 +196,10 @@ export type GameAction =
       ratCrushed?: true;
       /** 쥐새끼가 깔려 있던 지뢰를 밟아 죽었다(지뢰도 사라진다). */
       ratMined?: true;
+      /** 종 야바위 중 종 부수기로 가짜 종이 부서졌다(진짜 종만 남는다). */
+      shellBroken?: true;
+      /** 종 부수기로 종 위 리볼버가 함께 부서졌다. */
+      revolverBroken?: true;
     }
   | { kind: 'connection'; userId: number; connected: boolean };
 export type GameActionEvent = GameAction & { gameId: string; revision: number };

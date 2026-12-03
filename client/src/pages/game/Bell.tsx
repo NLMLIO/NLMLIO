@@ -17,13 +17,20 @@ interface BellProps {
   /** 종 부수기 효과가 유지 중인지 */
   broken?: boolean;
   breakStrike?: number;
+  /** 종 옮기기 연타로 종이 화면 밖으로 날아가 보이지 않는다(부서진 것과 달리 파편도 없다) */
+  flung?: boolean;
   /** 해킹당했으면 새 종 치기 키 */
   hackKey?: string;
   /** 종 야바위 중이면 종마다의 단축키(번호 순서)와 남은 시간 */
   shell?: { keys: string[]; seconds: number };
+  /** 종 부수기가 야바위 가짜 종을 부쉈다: 네 종이 깨지고 하나만 남는 연출을 띄우는 동안의 키 */
+  shellBreak?: number;
   /** 러시안 룰렛: 종 위에 올려 둔 리볼버의 남은 탄. 없으면 비워 둔다 */
   revolver?: RevolverPublic;
 }
+
+/** 종 야바위의 네 종(2×2). 부수기로 깨지는 동안 세 개는 부서지고 한 개만 남는다 */
+const SHELL_BELLS = [0, 1, 2, 3];
 
 /** 테이블 가운데 종과 종 아래 보관 스택 수. 판정 결과에 따라 라임(정답)·핑크(오발) 링이 켜진다 */
 export function Bell({
@@ -34,8 +41,10 @@ export function Bell({
   moved,
   broken,
   breakStrike,
+  flung = false,
   hackKey,
   shell: activeShell,
+  shellBreak,
   revolver,
 }: BellProps) {
   const shell = broken ? undefined : activeShell;
@@ -44,9 +53,11 @@ export function Bell({
   const glow = state.kind === 'success' || state.kind === 'misfire' ? state.kind : null;
   const icon =
     glow === 'success' ? bellSuccessIcon : glow === 'misfire' ? bellMisfireIcon : bellIcon;
+  // 부서졌거나 날아간 종: 위에 올려 둔 리볼버도 함께 사라진다
+  const gone = !!broken || flung;
   return (
     <div
-      className={`bell${shell ? ' has-shell' : ''}${moved && !shell ? ' is-moved' : ''}${broken ? ' is-broken' : ''}`}
+      className={`bell${shell ? ' has-shell' : ''}${moved && !shell ? ' is-moved' : ''}${broken ? ' is-broken' : ''}${flung ? ' is-flung' : ''}`}
       style={
         moved
           ? ({
@@ -56,7 +67,7 @@ export function Bell({
           : undefined
       }
     >
-      {revolver && !broken && (
+      {revolver && !gone && (
         <div
           className="bell-revolver"
           role="status"
@@ -101,6 +112,24 @@ export function Bell({
           </p>
         </div>
       )}
+      {!shell && shellBreak !== undefined && (
+        // 가짜 종 세 개는 깨져 흩어지고 진짜 종 하나만 제자리에 남는다(어느 것이 진짜인지는 서버만 안다)
+        <div
+          key={`shell-break-${shellBreak}`}
+          className="bell-shell is-breaking"
+          aria-hidden="true"
+        >
+          {SHELL_BELLS.map((index) => (
+            <span
+              key={index}
+              className="bell-shell-bell"
+              data-fate={index === shellBreak % SHELL_BELLS.length ? 'spared' : 'broken'}
+            >
+              <img src={bellIcon} alt="" />
+            </span>
+          ))}
+        </div>
+      )}
       <button
         type="button"
         className={glow ? 'bell-button glow' : 'bell-button'}
@@ -111,6 +140,8 @@ export function Bell({
       >
         {broken ? (
           <BrokenBell key={breakStrike ?? 'broken'} strike={breakStrike !== undefined} />
+        ) : flung ? (
+          <img className="bell-flung" src={icon} alt="" />
         ) : (
           <img src={icon} alt="" />
         )}
@@ -120,7 +151,7 @@ export function Bell({
           {state.value}
         </div>
       )}
-      {state.kind === 'last-chance' && !broken && (
+      {state.kind === 'last-chance' && !gone && (
         <p className="bell-last-chance" role="timer">
           마지막 종 기회 <b>{state.value}s</b>
         </p>

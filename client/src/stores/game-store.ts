@@ -1,5 +1,12 @@
 import { create } from 'zustand';
-import { GameStatus, SkillId, SKILL_CAST_MS, SPIT_COVER_MS, SPIT_DRIP_MS } from '@nlmlio/shared';
+import {
+  GamePlayerStatus,
+  GameStatus,
+  SkillId,
+  SKILL_CAST_MS,
+  SPIT_COVER_MS,
+  SPIT_DRIP_MS,
+} from '@nlmlio/shared';
 import type {
   GameAction,
   GameActionEvent,
@@ -13,11 +20,15 @@ type BellAction = Extract<GameAction, { kind: 'bell' }>;
 type SkillAction = Extract<GameAction, { kind: 'skill' }>;
 
 /** 서버가 알린 스킬 사용. 화면 위쪽 알림을 잠깐 띄우는 데 쓴다 */
-/** 침 한 번: 끝나는 시각(내 시계)과 겹친 순서 */
+/**
+ * 침 한 번: 끝나는 시각(내 시계)과 겹친 순서. 플레이어가 뱉은 침(`byPlayer`)은 시간이 쌓여 한꺼번에 끝나고,
+ * 관전자가 뱉은 침은 각자 제 시간에 끝난다. 끝나기 `SPIT_DRIP_MS` 전부터 흘러내린다.
+ */
 export interface SpitHit {
   key: number;
   endsAt: number;
   layer: number;
+  byPlayer: boolean;
 }
 
 export interface SkillCastEvent {
@@ -170,18 +181,31 @@ export const gameActions = {
             ...state.recentSkills.filter((cast) => lastSkill.castAt - cast.castAt < SKILL_CAST_MS),
           ];
           if (event.skillId === SkillId.SPIT && event.targetUserId !== null) {
+            // 침은 서버 상태가 없는 연출이라 쓴 사람이 플레이어인지는 받아 둔 스냅샷으로 가른다(탈락·관전은 관전자).
+            const caster = state.snapshot?.players.find((entry) => entry.userId === event.userId);
+            const byPlayer = caster?.status === GamePlayerStatus.ACTIVE;
             const active = (state.spitHits[event.targetUserId] ?? []).filter(
               (hit) => hit.endsAt > lastSkill.castAt,
             );
+            const duration = SPIT_COVER_MS + SPIT_DRIP_MS;
+            // 플레이어의 침은 남은 시간 위에 새 침의 시간을 더해 쌓고, 쌓인 침 전부가 그때 함께 사라진다.
+            // 관전자의 침은 너무 세지 않게 쌓지 않고, 맞은 때부터 각자 제 시간에 사라진다.
+            const stackedEnd =
+              Math.max(
+                lastSkill.castAt,
+                ...active.filter((hit) => hit.byPlayer).map((hit) => hit.endsAt),
+              ) + duration;
+            const endsAt = byPlayer ? stackedEnd : lastSkill.castAt + duration;
             return {
               recentSkills,
               spitHits: {
                 ...state.spitHits,
                 [event.targetUserId]: [
-                  ...active,
+                  ...active.map((hit) => (byPlayer && hit.byPlayer ? { ...hit, endsAt } : hit)),
                   {
                     key: lastSkill.id,
-                    endsAt: lastSkill.castAt + SPIT_COVER_MS + SPIT_DRIP_MS,
+                    endsAt,
+                    byPlayer,
                     layer: active.length ? active[active.length - 1].layer + 1 : 0,
                   },
                 ],

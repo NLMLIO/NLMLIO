@@ -16,8 +16,10 @@ export class Card {
   constructor(
     readonly fruit: Fruit,
     private readonly base: GameCard['count'],
-    /** 과일 6개 카드(스킬): 판정으로 테이블을 떠나면 승자도 보관 스택도 아닌 곳으로 사라진다 */
+    /** 과일 6개 카드(스킬): 판정으로 테이블을 떠나면 사라지고, 대신한 원래 카드(`origin`)가 낸 사람에게 돌아간다 */
     readonly special = false,
+    /** 과일 6개 카드가 대신한 원래 카드. 특수 카드가 사라질 때 낸 사람에게 돌아간다 */
+    readonly origin: Card | null = null,
   ) {
     const max = special ? 6 : 5;
     if (!Object.values(Fruit).includes(fruit) || !Number.isInteger(base) || base < 1 || base > max)
@@ -41,9 +43,9 @@ export class Card {
   unboost(): void {
     this.plusOne = false;
   }
-  /** 과일 6개 카드: 이 과일의 6개짜리 특수 카드 */
-  static six(fruit: Fruit): Card {
-    return new Card(fruit, 6, true);
+  /** 과일 6개 카드: `original`을 대신해 같은 과일의 6개짜리 특수 카드가 된다. 원래 카드는 `origin`으로 기억한다 */
+  static six(original: Card): Card {
+    return new Card(original.fruit, 6, true, original);
   }
   /** 겹친 횟수: 0 없음, 1 금색, 2 무지개, 3 우주 */
   get shineLevel(): number {

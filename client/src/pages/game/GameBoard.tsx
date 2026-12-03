@@ -11,7 +11,7 @@ import { GameChat } from './GameChat';
 import { bellCenter, seatPlacements, type GameView } from './game-view';
 import { PlayerSeat, playerColorStyle } from './PlayerSeat';
 import { SkillPick } from './skill/SkillPick';
-import { BellBlast, FistImpact, SkillMotion } from './skill/SkillMotion';
+import { BellBlast, FistImpact, RevolverWreck, SkillMotion } from './skill/SkillMotion';
 import { RouletteImpact } from './skill/RouletteImpact';
 import { SkillRat } from './skill/SkillRat';
 import { SkillCast, SkillTargetHint } from './skill/SkillCast';
@@ -88,7 +88,7 @@ export function GameBoard({
   const aim = hit ? (Math.atan2(hit.y - bell.y, hit.x - bell.x) * 180) / Math.PI : 0;
   return (
     <div className="game-screen">
-      <main className="game-board">
+      <main className={`game-board${view.resetting ? ' is-resetting' : ''}`}>
         <header className="game-board-header">
           <div>
             <h1>{view.roomName}</h1>
@@ -171,10 +171,12 @@ export function GameBoard({
           }
           onRing={actions.onRingBell}
           moved={view.bellMove}
-          broken={view.bellBreak}
+          broken={view.bellBreak && !view.bellFlung}
+          flung={view.bellFlung}
           breakStrike={casts.find((cast) => cast.skillId === SkillId.BELL_BREAK)?.key}
           hackKey={view.hackKey}
           shell={view.shell}
+          shellBreak={view.shellBreak?.key}
           revolver={view.shot ? undefined : view.revolver}
         />
         {view.glint !== undefined && (
@@ -187,14 +189,21 @@ export function GameBoard({
             ✦
           </i>
         )}
-        {view.blast && <BellBlast key={view.blast.key} at={bell} />}
+        {/* 같은 부모 아래 형제끼리 key가 겹치면 React가 렌더마다 노드를 새로 만들어 연출이 반복된다(모두 bell.id를 쓰므로 접두어로 구분) */}
+        {view.blast && <BellBlast key={`blast-${view.blast.key}`} at={bell} />}
         {view.shot && hit && (
           <svg
-            key={view.shot.key}
+            key={`shot-${view.shot.key}`}
             className="roulette-shot"
             width="1100"
             height="900"
-            aria-label={view.shot.fired === 'live' ? '룰렛 실탄 발사' : '룰렛 공포탄 발사'}
+            aria-label={
+              view.shot.fired === 'live'
+                ? '룰렛 실탄 발사'
+                : view.shot.fired === 'reflected'
+                  ? '룰렛 실탄 반사'
+                  : '룰렛 공포탄 발사'
+            }
           >
             {view.shot.fired === 'live' && (
               <line
@@ -211,7 +220,7 @@ export function GameBoard({
               <g className="shot-spin">
                 <image className="shot-gun" href={blaster} x="-32" y="-20" width="85" height="50" />
               </g>
-              {view.shot.fired === 'live' ? (
+              {view.shot.fired !== 'blank' ? (
                 <>
                   <circle className="muzzle-glow" cx="66" cy="0" r="30" />
                   <path className="shot-flash" d="m53 0 12 -9 -2 6 18 3 -20 4 3 7z" />
@@ -228,9 +237,17 @@ export function GameBoard({
         )}
         {view.shot?.fired === 'live' && hit && (
           <RouletteImpact
-            key={view.shot.key}
+            key={`impact-${view.shot.key}`}
             at={hit}
             self={!spectating && view.shot.target === me.id}
+          />
+        )}
+        {view.revolverWreck && (
+          <RevolverWreck
+            key={`wreck-${view.revolverWreck.key}`}
+            at={bell}
+            delay={view.revolverWreck.delay}
+            reflected={view.revolverWreck.reflected}
           />
         )}
         {view.bellMove && !view.shell && <span className="bell-ghost" aria-hidden="true" />}
@@ -369,6 +386,7 @@ export function GameBoard({
           playing={playing}
           leaving={leaving}
           bellKey={view.shell ? view.shell.keys.join('·') : (view.hackKey ?? view.bellMove?.key)}
+          playKey={view.hackPlayKey}
           onPlayCard={actions.onPlayCard}
           onLeave={actions.onLeave}
         />
@@ -383,7 +401,7 @@ export function GameBoard({
           const target = cast.targetId ? seatPoint(cast.targetId) : null;
           return (
             <SkillMotion
-              key={cast.key}
+              key={`cast-${cast.key}`}
               cast={cast}
               caster={seatPoint(cast.casterId)}
               target={target}
@@ -401,7 +419,8 @@ export function GameBoard({
           />
         )}
         {view.spits?.map((spit) => (
-          <SkillSpit key={spit.key} layer={spit.layer} />
+          // 침 알림(SkillMotion)과 같은 id를 쓰므로 접두어로 key를 구분한다(겹치면 렌더마다 다시 만들어진다)
+          <SkillSpit key={`spit-${spit.key}`} layer={spit.layer} draining={spit.draining} />
         ))}
         {!!view.spits?.length && <SkillSpitHint />}
         {view.frozen === 'amaterasu' && <SkillBurnedHint />}

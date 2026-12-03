@@ -115,6 +115,8 @@ export function GamePage({
   const bellBroken = snapshot ? bellBreakAt(snapshot, now + clockOffset) : undefined;
   // 해킹(내 키)이 종 옮기기(모두의 키)보다 우선한다. 둘 다 Space 대신 이 키로만 종을 친다.
   const hackKey = skills?.gameId === snapshot?.gameId ? skills?.hackKey : null;
+  // 해킹을 2번 이상 당하면 카드 내기 키(J)도 바뀐다.
+  const hackPlayKey = skills?.gameId === snapshot?.gameId ? skills?.hackPlayKey : null;
   const shell = snapshot ? shellAt(snapshot, now + clockOffset) : undefined;
   // 종 야바위 중에는 종마다의 키로만 치고 Space·해킹·종 옮기기 키는 쓰지 않는다.
   const ringKey = shell ? null : (hackKey ?? bellMoved?.key ?? null);
@@ -353,6 +355,7 @@ export function GamePage({
 
   useGameShortcuts({
     skill: confirmLeave || ended ? undefined : useSkillSlot,
+    playKey: hackPlayKey ?? undefined,
     j:
       canPlayNow && !confirmLeave && !ended && !judging && !picking
         ? actions.onPlayCard

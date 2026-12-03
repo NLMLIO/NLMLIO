@@ -617,6 +617,108 @@ export const PREVIEW_SCENES = {
       },
     ],
   },
+  /** 종 옮기기 3연타: 종이 화면 밖으로 날아가 보이지 않는다(부서진 게 아니라 못 친다) */
+  'skill-bell-fling': {
+    ...MY_TURN,
+    skills: { slots: [EMPTY_SLOT, EMPTY_SLOT, EMPTY_SLOT] },
+    skillCasts: [
+      {
+        key: 30,
+        caster: '자두씨',
+        casterId: 'p1',
+        skillId: SkillId.BELL_MOVE,
+        target: null,
+        targetId: null,
+      },
+    ],
+    bellBreak: true,
+    bellFlung: true,
+  },
+  /** 종 야바위 중 종 부수기: 가짜 종 셋이 깨지고 진짜 종 하나만 남는다 */
+  'skill-shell-break': {
+    ...MY_TURN,
+    skills: { slots: [EMPTY_SLOT, EMPTY_SLOT, EMPTY_SLOT] },
+    skillCasts: [
+      {
+        key: 31,
+        caster: '자두씨',
+        casterId: 'p1',
+        skillId: SkillId.BELL_BREAK,
+        target: null,
+        targetId: null,
+        shellBroken: true,
+      },
+    ],
+    shellBreak: { key: 31 },
+  },
+  /** 종 부수기로 종 위 리볼버가 함께 부서진다(지뢰가 터질 때도 같은 잔해) */
+  'skill-revolver-wreck': {
+    ...MY_TURN,
+    pileCount: 5,
+    skills: { slots: [EMPTY_SLOT, EMPTY_SLOT, EMPTY_SLOT] },
+    skillCasts: [
+      {
+        key: 32,
+        caster: '자두씨',
+        casterId: 'p1',
+        skillId: SkillId.BELL_BREAK,
+        target: null,
+        targetId: null,
+        revolverBroken: true,
+      },
+    ],
+    bellBreak: true,
+    revolverWreck: { key: 32, delay: 0.3 },
+  },
+  /** 룰렛 실탄을 무지개 반사로 튕겼다: 총이 대신 맞아 부서지고, 종은 평소처럼 판정한다 */
+  'skill-roulette-reflect': {
+    ...MY_TURN,
+    myPhase: 'judging',
+    pileCount: 0,
+    // 판정 장면의 미리보기는 좌석 id를 1부터 다시 매긴다(1이 나)
+    shot: { key: 2, fired: 'reflected', target: '1' },
+    revolverWreck: { key: 2, delay: 0.9, reflected: true },
+    verdict: {
+      tone: 'success',
+      ringer: { nickname: '과일왕', color: 'lime' },
+      title: '실탄 반사!',
+      formula: '딸기 2 + 딸기 3 = 5',
+      detail: '실탄을 튕겨 냈고 종은 평소처럼 판정해요',
+    },
+  },
+  /** 해킹 2번: 종 키(F)에 더해 카드 내기 키(J)도 바뀐다(나에게만 보인다) */
+  'skill-hacked-stacked': {
+    ...MY_TURN,
+    skills: { slots: [EMPTY_SLOT, EMPTY_SLOT, EMPTY_SLOT] },
+    skillCasts: [
+      {
+        key: 33,
+        caster: '자두씨',
+        casterId: 'p1',
+        skillId: SkillId.HACK,
+        target: '과일왕',
+        targetId: 'me',
+      },
+    ],
+    hackKey: 'F',
+    hackPlayKey: 'K',
+  },
+  /** 안해: 스킬 알림이 뜨고 화면의 모든 것이 사방으로 날아간다(그 뒤 게임이 처음부터 다시 시작) */
+  'skill-reset': {
+    ...MY_TURN,
+    skills: { slots: [EMPTY_SLOT, EMPTY_SLOT, EMPTY_SLOT] },
+    skillCasts: [
+      {
+        key: 34,
+        caster: '자두씨',
+        casterId: 'p1',
+        skillId: SkillId.RESET,
+        target: null,
+        targetId: null,
+      },
+    ],
+    resetting: { key: 34 },
+  },
   /** 22 · 게임 · 스킬 슬롯 */
   'skill-slots': {
     ...MY_TURN,

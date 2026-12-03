@@ -38,9 +38,21 @@ export const TIME_STOP_INTRO_MS = 1_100;
 /** 침 뱉기(009-05): 대상 화면이 3초 가려지고 3초 흘러내린다 */
 export const SPIT_COVER_MS = 3_000;
 export const SPIT_DRIP_MS = 3_000;
-/** 종 부수기(009-05): 종이 부서져 아무도 못 치는 시간(5~20초 중 서버가 정한다) */
+/** 종 부수기(009-05): 종이 부서져 아무도 못 치는 시간(5~15초 중 서버가 정한다) */
 export const BELL_BREAK_MIN_MS = 5_000;
-export const BELL_BREAK_MAX_MS = 20_000;
+export const BELL_BREAK_MAX_MS = 15_000;
+/**
+ * 종 옮기기를 종이 옮겨져 있는 동안 이만큼 쌓으면 종이 화면 밖으로 날아가
+ * 3~5초(1초 단위) 동안 보이지 않고 아무도 칠 수 없다(2026-12-02).
+ */
+export const BELL_FLING_STACK = 3;
+export const BELL_FLING_MIN_MS = 3_000;
+export const BELL_FLING_MAX_MS = 5_000;
+/** 해킹을 한 라운드 안에 같은 대상에게 쌓은 횟수별 추가 효과: 2번부터 카드 내기 키, 3번에 보유 스킬 다시 뽑기(2026-12-02) */
+export const HACK_PLAY_KEY_STACK = 2;
+export const HACK_REROLL_STACK = 3;
+/** 안해: 사용 뒤 화면이 사방으로 날아가는 연출 시간. 이 동안 입력이 막히고 끝나면 게임이 처음부터 다시 시작한다(2026-12-02) */
+export const RESET_FLING_MS = 2_400;
 /**
  * 러시안 룰렛(009-05): 종 위에 올려 둔 리볼버의 공포탄·실탄 수. 종을 누를 때마다 남은 칸 중 하나가 나오고,
  * 공포탄이면 그 칸만 줄고 실탄이면 테이블 카드가 종 아래로 가고 리볼버가 사라진다.
@@ -133,7 +145,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description: '3초 동안 종 위치와 종 단축키가 바뀐다.',
+    description: '3초 동안 종 위치가 바뀐다.',
   },
   {
     id: SkillId.SPARKLE_CARD,
@@ -144,8 +156,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description:
-      '다음에 내는 카드가 금색이 된다. 내기 전에 겹쳐 쓰면 2번은 무지개, 3번은 우주 빛이 된다.',
+    description: '다음에 내는 카드가 반짝반짝하다. 멋있다.',
   },
   {
     id: SkillId.SIX_FRUIT_CARD,
@@ -156,7 +167,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description: '과일이 6개인 카드를 낸다. 종 판정이 나면 바로 사라진다.',
+    description: '다음에 내는 카드의 과일이 6개인 카드를 낸다.',
   },
   {
     id: SkillId.NUMBER_SHIFT,
@@ -178,7 +189,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.BOTH,
     target: 'one',
     available: true,
-    description: '대상 한 명의 화면을 3초 동안 침으로 덮고, 3초 동안 흘러내린다.',
+    description: '상대에게 침을 뱉는다. 3초 뒤 흘러내린다.',
   },
   {
     id: SkillId.BELL_BREAK,
@@ -189,8 +200,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description:
-      '5~20초 동안 종을 부순다. 종이 돌아올 때까지 아무도 종을 못 친다. 종 아래에 있는 쥐도 잡는다.',
+    description: '5~15초 동안 종을 부순다.',
   },
   {
     id: SkillId.BELL_SHELL_GAME,
@@ -212,7 +222,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'one',
     available: true,
-    description: '상대방의 종 누르기 키를 바꾼다.',
+    description: '상대의 조작을 방해한다.',
   },
   {
     id: SkillId.MINE,
@@ -223,20 +233,18 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description:
-      '이번 라운드에 지뢰를 몰래 깐다. 맞게 친 종도 카드가 종 밑에 쌓인다. 쥐새끼가 오면 쥐가 터지고 지뢰는 사라진다.',
+    description: '이번 라운드에 지뢰를 몰래 깐다.',
   },
   {
     id: SkillId.HAND_SMASH,
     announcement: 'field',
-    name: '손 개 쌔개 내려치기',
+    name: '손 개 쌔게 내려치기',
     grade: 3,
     timing: SkillTiming.ON_BELL,
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description:
-      '준비해 두고 상대의 종 판정 후 2초 안에 종 키로 내려친다. 맞은 손은 다음 판정까지 못 치며, 카드 3장마다 회복한다.',
+    description: '종을 친 상대를 개 쌔게 내려친다. 손을 쌔게 맞으면 다음 라운드에 종을 칠 수 없다.',
   },
   {
     id: SkillId.AMATERASU,
@@ -247,7 +255,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'one',
     available: true,
-    description: '대상 한 명을 정해 1라운드 동안 아무것도 못 하게 만든다.',
+    description: '대상 한 명을 정해 불태워 버려 이번 라운드 동안 아무것도 못 하게 만든다.',
   },
   {
     id: SkillId.RAINBOW_REFLECT,
@@ -258,8 +266,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description:
-      '나를 노린 스킬(손 개 쌔게 내려치기 포함)을 자동으로 반사해, 쓴 사람이 대신 맞는다. 반사가 없을 때까지 서로 주고받는다.',
+    description: '반사.',
   },
   {
     id: SkillId.RAT,
@@ -270,7 +277,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description: '쥐를 보내 2초 뒤 종 밑의 카드를 가져온다. 그전에 종이 부서지면 쥐가 잡힌다.',
+    description: '쥐를 보내 종 밑의 카드를 가져온다. 가져오는 중에 죽을 수도 있다.',
   },
   {
     id: SkillId.TIME_STOP,
@@ -281,7 +288,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description: '5초 동안 시간이 멈춘다. 나만 카드를 낼 수 있다.',
+    description: '5초 동안 시간을 멈춘다.',
   },
   {
     id: SkillId.DORMAMMU,
@@ -292,7 +299,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description: '종을 치기 전 라운드의 카드 상태로 되돌린다.',
+    description: '종을 치기 전 라운드로 되돌린다.',
   },
   {
     id: SkillId.RUSSIAN_ROULETTE,
@@ -304,7 +311,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     target: 'none',
     available: true,
     description:
-      '종 위에 공포탄 5발·실탄 1발 리볼버를 올린다. 종을 누를 때 실탄이 나오면 테이블 카드가 종 아래로 간다.',
+      '종 위에 공포탄 5발·실탄 1발의 리볼버를 올린다. 종을 누를 때 실탄이 나오면 테이블 카드가 종 아래로 간다.',
   },
   {
     id: SkillId.RESET,
@@ -315,7 +322,7 @@ export const SKILLS: readonly SkillDefinition[] = [
     user: SkillUser.PLAYER,
     target: 'none',
     available: true,
-    description: '게임을 처음부터 다시 시작한다.',
+    description: '처음부터 다시 시작.',
   },
 ];
 
@@ -368,6 +375,8 @@ export interface SkillStateEvent {
   slots: SkillId[];
   /** 해킹당했으면 Space 대신 쓰는 새 종 치기 키. 본인에게만 알린다. 다음 판정까지 */
   hackKey: string | null;
+  /** 같은 라운드에 2번 이상 해킹당했으면 J 대신 쓰는 새 카드 내기 키. 본인에게만 알린다. 다음 판정까지 */
+  hackPlayKey?: string | null;
   /** 선택에 참여 중이면 후보와 내 선택 */
   pick: {
     role: RoomRole;
@@ -413,6 +422,8 @@ export interface TimeStopPublic {
 /** 종 부수기: 종이 돌아오는 서버 시각 */
 export interface BellBreakPublic {
   endsAt: number;
+  /** 부서진 게 아니라 종 옮기기 연타로 화면 밖으로 날아갔다(안 보이고 아무도 칠 수 없다) */
+  flung?: true;
 }
 
 /** 종 야바위 중: 종마다 단축키가 있고 진짜는 하나뿐이다(어느 것인지는 알리지 않는다) */

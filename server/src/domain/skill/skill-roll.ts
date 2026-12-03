@@ -58,4 +58,15 @@ export const rollCandidates = (
   count = SKILL_CANDIDATE_COUNT,
 ): SkillId[] => Array.from({ length: count }, () => rollOne(role, random));
 
+/**
+ * 같은 등급 안에서 다른 스킬로 바꾼다(해킹 3번째). 등급은 그대로이고, 같은 등급에 바꿀 스킬이 있으면 지금 스킬은 빼고 균등하게 뽑는다.
+ * 바꿀 스킬이 없는 등급이면 그대로 둔다.
+ */
+export const rerollSameGrade = (role: RoomRole, skillId: SkillId, random: Random): SkillId => {
+  const grade = SKILLS.find((skill) => skill.id === skillId)?.grade;
+  if (grade === undefined) return skillId;
+  const others = skillPool(role).filter((skill) => skill.grade === grade && skill.id !== skillId);
+  return others.length ? others[index(random, others.length)].id : skillId;
+};
+
 export const pickIndex = index;

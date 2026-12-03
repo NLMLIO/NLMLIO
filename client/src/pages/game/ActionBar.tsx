@@ -38,6 +38,8 @@ interface ActionBarProps {
   leaving: boolean;
   /** 종 옮기기 중이면 Space 대신 쓰는 새 키 */
   bellKey?: string;
+  /** 해킹을 2번 이상 당했으면 J 대신 쓰는 새 카드 내기 키 */
+  playKey?: string;
   smashReady?: boolean;
   receivedPenalty?: boolean;
   onPlayCard: () => void;
@@ -56,6 +58,7 @@ export function ActionBar({
   playing = false,
   leaving,
   bellKey,
+  playKey,
   smashReady,
   receivedPenalty,
   onPlayCard,
@@ -99,14 +102,22 @@ export function ActionBar({
           <button
             type="button"
             className="action-button play"
-            aria-keyshortcuts="J"
+            aria-keyshortcuts={playKey ?? 'J'}
             disabled={phase !== 'turn' || playing}
             onClick={onPlayCard}
           >
             카드 내기
           </button>
         )}
-        {!spectating && <Key label="J" />}
+        {!spectating &&
+          (playKey ? (
+            <>
+              <kbd className="key struck">J</kbd>
+              <kbd className="key moved">{playKey}</kbd>
+            </>
+          ) : (
+            <Key label="J" />
+          ))}
       </div>
       {!spectating && (
         <>
