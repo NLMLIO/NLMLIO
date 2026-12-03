@@ -1,0 +1,9 @@
+.themed-table {
+  display: block;
+  pointer-events: none;
+}
+.shop-preview .sample-themed-table {
+  width: min(75%, 210px);
+  height: 95%;
+  filter: drop-shadow(0 8px 6px #08091066);
+}

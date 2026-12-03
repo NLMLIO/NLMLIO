@@ -381,6 +381,7 @@ export function GamePage({
       <GameFrame>
         <GameResult
           ranking={toRanking(snapshot, room, user.id)}
+          settled={snapshot.settled}
           notice={error || (snapshot.settled ? undefined : '결과를 저장하는 중이에요…')}
           busy={returning || leaving}
           onLobby={() => void leaveRoom()}

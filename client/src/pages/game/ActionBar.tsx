@@ -1,3 +1,4 @@
+import { CosmeticName } from '../../components/CosmeticAppearance';
 import type { MyPhase } from './game-view';
 
 export function Key({ label }: { label: string }) {
@@ -24,6 +25,7 @@ function phaseLabel(phase: MyPhase, turnNickname?: string, turnSeconds?: number)
 
 interface ActionBarProps {
   nickname: string;
+  nameplate?: string;
   deckCount: number;
   phase: MyPhase;
   turnNickname?: string;
@@ -47,6 +49,7 @@ interface ActionBarProps {
 /** 화면 아래 내 상태 바: 내 덱 수, 카드 내기(J), 종(SPACE) 단축키 안내 */
 export function ActionBar({
   nickname,
+  nameplate,
   deckCount,
   phase,
   turnNickname,
@@ -78,8 +81,8 @@ export function ActionBar({
       <div className="action-bar-status">
         <p className={`action-bar-label ${label.className}`}>{label.text}</p>
         <p className="action-bar-name">
-          {nickname}
-          <span>
+          <CosmeticName name={nickname} skin={nameplate} />
+          <span className="action-deck-count">
             덱 <b>{deckCount}</b>
             {receivedPenalty && <b className="penalty-credit"> +1</b>}
           </span>

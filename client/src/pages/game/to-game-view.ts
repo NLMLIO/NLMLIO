@@ -527,6 +527,9 @@ export function toGameView(input: GameViewInput): GameView {
     return {
       id: String(player.userId),
       nickname: player.nickname,
+      cosmetics:
+        input.room?.members.find((member) => member.userId === player.userId)?.cosmetics ??
+        player.cosmetics,
       color: playerColor(snapshot, input.room, player.userId),
       deckCount: player.handCount,
       topCard: player.topCard,
@@ -552,11 +555,12 @@ export function toGameView(input: GameViewInput): GameView {
             : undefined,
     };
   });
-  if (!seated)
+  if (!seated) {
+    const viewer = input.room?.members.find((member) => member.userId === userId);
     players.unshift({
       id: 'me',
-      nickname:
-        input.room?.members.find((member) => member.userId === userId)?.nickname ?? input.nickname,
+      nickname: viewer?.nickname ?? input.nickname,
+      cosmetics: viewer?.cosmetics,
       color: 'white',
       deckCount: 0,
       topCard: null,
@@ -565,6 +569,7 @@ export function toGameView(input: GameViewInput): GameView {
       emote: input.emojis[userId] ? ChatEmoji[input.emojis[userId].emoji] : undefined,
       emoteKey: input.emojis[userId]?.id,
     });
+  }
 
   const me = snapshot.players[seat];
   const stop = timeStopAt(snapshot, input.serverNow);
@@ -614,6 +619,7 @@ export function toGameView(input: GameViewInput): GameView {
       .map((member) => ({
         id: String(member.userId),
         nickname: member.nickname,
+        cosmetics: member.cosmetics,
         emote: input.emojis[member.userId]
           ? ChatEmoji[input.emojis[member.userId].emoji]
           : undefined,

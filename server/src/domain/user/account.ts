@@ -4,6 +4,7 @@ export interface UserAccount {
   nickname: string;
   passwordHash: string;
   authVersion: number;
+  equipped?: unknown;
   createdAt: Date;
 }
 

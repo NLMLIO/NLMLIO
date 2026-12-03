@@ -12,14 +12,17 @@ datasource db {
 }
 
 model User {
-  id           Int          @id @default(autoincrement())
-  username     String       @unique @db.VarChar(20)
-  nickname     String       @unique @db.VarChar(10)
-  passwordHash String
-  authVersion  Int          @default(0)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-  results      GameResult[]
+  id             Int             @id @default(autoincrement())
+  username       String          @unique @db.VarChar(20)
+  nickname       String          @unique @db.VarChar(10)
+  passwordHash   String
+  authVersion    Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  coins          Int             @default(0)
+  equipped       Json            @default("{}")
+  ownedCosmetics OwnedCosmetic[]
+  results        GameResult[]
 }
 
 model Game {
@@ -48,4 +51,12 @@ model GameResult {
   @@unique([gameId, userId])
   @@unique([gameId, rank])
   @@index([userId, playedAt(sort: Desc), id(sort: Desc)])
+}
+
+model OwnedCosmetic {
+  userId Int
+  itemId String @db.VarChar(64)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, itemId])
 }

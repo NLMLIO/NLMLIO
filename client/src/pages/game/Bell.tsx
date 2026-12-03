@@ -1,3 +1,5 @@
+import { ThemedBell } from '../../components/ThemedBell';
+import { THEMED_BELL_IMAGES } from '../../assets/game/themed-bell-images';
 import type { RevolverPublic } from '@nlmlio/shared';
 import bellIcon from '../../assets/game/bell.svg';
 import bellMisfireIcon from '../../assets/game/bell-misfire.svg';
@@ -8,6 +10,7 @@ import { BrokenBell } from './skill/SkillMotion';
 import { bellCenter, BELL_CENTER, type BellMoveView, type BellState } from './game-view';
 
 interface BellProps {
+  skin?: string;
   state: BellState;
   pileCount: number;
   disabled: boolean;
@@ -27,6 +30,7 @@ interface BellProps {
 
 /** 테이블 가운데 종과 종 아래 보관 스택 수. 판정 결과에 따라 라임(정답)·핑크(오발) 링이 켜진다 */
 export function Bell({
+  skin = '',
   state,
   pileCount,
   disabled,
@@ -38,6 +42,7 @@ export function Bell({
   shell: activeShell,
   revolver,
 }: BellProps) {
+  const themeImage = THEMED_BELL_IMAGES[skin];
   const shell = broken ? undefined : activeShell;
   const center = bellCenter(moved, !!shell);
   const keyChip = hackKey ?? moved?.key;
@@ -92,7 +97,7 @@ export function Bell({
               disabled={disabled}
               onClick={() => onRing(index)}
             >
-              <img src={bellIcon} alt="" />
+              {themeImage ? <ThemedBell skin={skin} /> : <img src={bellIcon} alt="" />}
               <kbd>{key}</kbd>
             </button>
           ))}
@@ -104,13 +109,20 @@ export function Bell({
       <button
         type="button"
         className={glow ? 'bell-button glow' : 'bell-button'}
+        data-verdict={glow}
         aria-label="종 누르기"
         aria-keyshortcuts={keyChip ?? 'Space'}
         disabled={disabled || !!shell}
         onClick={() => onRing()}
       >
         {broken ? (
-          <BrokenBell key={breakStrike ?? 'broken'} strike={breakStrike !== undefined} />
+          <BrokenBell
+            key={breakStrike ?? 'broken'}
+            strike={breakStrike !== undefined}
+            image={themeImage}
+          />
+        ) : themeImage ? (
+          <ThemedBell skin={skin} />
         ) : (
           <img src={icon} alt="" />
         )}

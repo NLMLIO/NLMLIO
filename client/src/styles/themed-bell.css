@@ -1,0 +1,32 @@
+.themed-bell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.bell .bell-button > .themed-bell {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  filter: drop-shadow(0 5px 4px #060a1066);
+}
+.bell .bell-shell-bell > .themed-bell {
+  width: 76px;
+  height: 76px;
+}
+.bell-button[data-verdict='success'] > .themed-bell {
+  box-shadow:
+    0 0 0 3px #c6f432,
+    0 0 23px #bcf64b;
+}
+.bell-button[data-verdict='misfire'] > .themed-bell {
+  box-shadow:
+    0 0 0 3px #ff4f8b,
+    0 0 23px #f23d76;
+}
+.bell .bell-button .bell-fragment.is-themed {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

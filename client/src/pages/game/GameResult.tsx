@@ -1,3 +1,4 @@
+import { SHOP_WIN_REWARD } from '@nlmlio/shared';
 import type { RankingEntry } from './game-view';
 import { PlayerAvatar } from './PlayerSeat';
 
@@ -9,6 +10,7 @@ interface GameResultProps {
   notice?: string;
   /** 요청을 보내는 중이면 버튼을 잠근다 */
   busy?: boolean;
+  settled?: boolean;
 }
 
 /** 게임 결과 · 최종 순위(FUNC-005-10) */
@@ -18,6 +20,7 @@ export function GameResult({
   onWaitingRoom,
   notice,
   busy = false,
+  settled = false,
 }: GameResultProps) {
   const winner = ranking.find((entry) => entry.rank === 1);
   return (
@@ -41,6 +44,9 @@ export function GameResult({
               <span className="result-player">
                 <PlayerAvatar nickname={entry.nickname} color={entry.color} />
                 {entry.nickname}
+                {settled && entry.rank === 1 && !entry.departed && (
+                  <small>승리 보상 +{SHOP_WIN_REWARD} 코인</small>
+                )}
                 {entry.isMe && <small>YOU</small>}
                 {entry.departed && <small className="departed">이탈</small>}
               </span>

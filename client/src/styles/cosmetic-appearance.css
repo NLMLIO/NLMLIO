@@ -1,0 +1,110 @@
+.cosmetic-name[data-skin] {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0.1em 0.45em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  line-height: 1.2;
+  color: #fff;
+}
+.cosmetic-name[data-skin='nameplate-neon'] {
+  border: 1px solid transparent;
+  border-radius: 0.25em;
+  background:
+    linear-gradient(#151825, #151825) padding-box,
+    linear-gradient(110deg, var(--skin-color), var(--skin-accent)) border-box;
+  text-shadow: 0 0 0.5em var(--skin-accent);
+}
+.cosmetic-name[data-skin='nameplate-gold'] {
+  border: 3px double var(--skin-color);
+  border-radius: 0.45em 0.12em;
+  background: linear-gradient(120deg, #4c351c, #241919 64%, #46331f);
+  color: #ffebba;
+}
+
+.profile-heading[data-skin] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(16px, 3vw, 34px);
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--skin-color) 45%, transparent);
+  background: linear-gradient(110deg, #171725, color-mix(in srgb, var(--skin-color) 22%, #151423));
+}
+.profile-heading[data-skin]::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.profile-heading[data-skin='profile-orbit']::after {
+  width: 62%;
+  height: 150%;
+  top: -18%;
+  right: -9%;
+  transform: rotate(-27deg);
+  background:
+    radial-gradient(circle at 23% 28%, #fff0c0 0 2px, transparent 3px),
+    repeating-radial-gradient(
+      ellipse at center,
+      transparent 0 17%,
+      color-mix(in srgb, var(--skin-accent) 44%, transparent) 17.3% 17.8%,
+      transparent 18.2% 23%
+    );
+}
+.profile-heading[data-skin='profile-blossom']::after {
+  width: 64%;
+  height: 100%;
+  inset: 0 0 0 auto;
+  background:
+    radial-gradient(ellipse at 30% 45%, #ffceb57d 0 2px, transparent 3px) 0 0 / 47px 37px,
+    radial-gradient(ellipse at 66% 70%, #ff92bc80 0 4px, transparent 5px) 0 0 / 83px 51px;
+  mask-image: linear-gradient(to right, transparent, black 48%);
+}
+.profile-heading[data-skin] .avatar,
+.player-avatar[data-skin],
+.member-avatar[data-skin] {
+  position: relative;
+  box-shadow:
+    0 0 0 2px #181724,
+    0 0 0 4px var(--skin-color);
+}
+:is(
+  .profile-heading[data-skin='profile-orbit'] .avatar,
+  .player-avatar[data-skin='profile-orbit'],
+  .member-avatar[data-skin='profile-orbit']
+)::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  width: 128%;
+  height: 44%;
+  top: 27%;
+  left: -14%;
+  border: 2px solid var(--skin-accent);
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-29deg);
+}
+:is(
+  .profile-heading[data-skin='profile-blossom'] .avatar,
+  .player-avatar[data-skin='profile-blossom'],
+  .member-avatar[data-skin='profile-blossom']
+)::after {
+  content: '✿';
+  position: absolute;
+  pointer-events: none;
+  right: -12%;
+  top: -10%;
+  color: var(--skin-accent);
+  font: bold 1em/1 sans-serif;
+  text-shadow: 0 1px 3px #512238;
+}
+@media (max-width: 540px) {
+  .profile-heading[data-skin] {
+    flex-wrap: wrap;
+  }
+}

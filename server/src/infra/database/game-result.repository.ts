@@ -1,3 +1,4 @@
+import { SHOP_WIN_REWARD } from '@nlmlio/shared';
 import { Injectable } from '@nestjs/common';
 import { GameSettlement } from '../../domain/game/game-settlement';
 import { PrismaService } from './prisma.service';
@@ -28,6 +29,13 @@ export class GameResultRepository {
             playedAt: result.endedAt,
           })),
         });
+        const winner = result.players.find((player) => player.rank === 1 && !player.departed);
+        if (winner) {
+          await tx.user.update({
+            where: { id: winner.userId },
+            data: { coins: { increment: SHOP_WIN_REWARD } },
+          });
+        }
       });
       return { saved: true };
     } catch (error) {

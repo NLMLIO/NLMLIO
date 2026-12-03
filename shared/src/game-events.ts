@@ -1,3 +1,4 @@
+import type { EquippedCosmetics } from './shop';
 import type { Fruit } from './domain';
 import type { ErrorCode } from './errors';
 import type {
@@ -66,6 +67,7 @@ export interface BellRingRequest {
   bell?: number;
 }
 export interface GamePlayerView {
+  cosmetics?: EquippedCosmetics;
   userId: number;
   nickname: string;
   status: GamePlayerStatus;

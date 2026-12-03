@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+import { SHOP_ITEMS, SHOP_WIN_REWARD } from '@nlmlio/shared';
 import type { AuthResponse, PublicUser, SettleGameInput } from '@nlmlio/shared';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/common/configure-app';
@@ -169,6 +170,10 @@ describe('마이페이지·전적 실제 PostgreSQL/Redis 통합', () => {
     expect(await settlement.settle(game('one'))).toEqual({ saved: true });
     expect(await settlement.settle(game('one'))).toEqual({ saved: false });
     await settlement.settle(game('two', 2));
+    expect((await get('/shop').expect(200)).body.balance).toBe(SHOP_WIN_REWARD);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: other.id } })).coins).toBe(
+      SHOP_WIN_REWARD,
+    );
     const response = await get('/users/me/dashboard').expect(200);
     expect(response.body.user.point).toBeUndefined();
     expect(response.body.stats).toMatchObject({
@@ -189,17 +194,96 @@ describe('마이페이지·전적 실제 PostgreSQL/Redis 통합', () => {
     await get('/users/me/history?page=0').expect(400);
   });
 
+  it('동시 구매 재시도는 한 번만 차감하고, 보유한 상품만 장착·해제한다', async () => {
+    const post = (path: string, body: object) =>
+      request(app.getHttpServer())
+        .post(`/api/shop/${path}`)
+        .auth(auth.accessToken, { type: 'bearer' })
+        .send(body);
+    const first = SHOP_ITEMS.find((item) => item.price === SHOP_WIN_REWARD)!;
+    const second = SHOP_ITEMS.find((item) => item.category !== first.category)!;
+    const purchase = { itemId: first.id };
+    const equip = { itemId: first.id, category: first.category };
+
+    await request(app.getHttpServer()).post('/api/shop/purchase').send(purchase).expect(401);
+    await post('purchase', { ...purchase, price: 0 }).expect(400);
+    await post('purchase', { itemId: 'invalid-item' }).expect(400);
+    await post('equip', equip).expect(403);
+    expect((await get('/shop').expect(200)).body).toEqual({
+      balance: SHOP_WIN_REWARD,
+      owned: [],
+      equipped: {},
+    });
+    const bought = await Promise.all([
+      post('purchase', purchase).expect(200),
+      post('purchase', purchase).expect(200),
+    ]);
+    expect(bought[0].body).toEqual({ balance: 0, owned: [first.id], equipped: {} });
+    expect(bought[1].body).toEqual(bought[0].body);
+    await post('purchase', { itemId: second.id }).expect(409);
+    await post('equip', { ...equip, category: second.category }).expect(400);
+    await post('equip', { category: first.category }).expect(400);
+    await post('equip', equip).expect(200);
+    const equipped = { [first.category]: first.id };
+    expect((await get('/shop').expect(200)).body.equipped).toEqual(equipped);
+    expect((await get('/users/me/dashboard').expect(200)).body.cosmetics).toEqual(equipped);
+    const room = await request(app.getHttpServer())
+      .post('/api/rooms')
+      .auth(auth.accessToken, { type: 'bearer' })
+      .send({ roomName: '스킨 확인' })
+      .expect(201);
+    expect(room.body.members[0].cosmetics).toEqual(equipped);
+    expect((await post('equip', { ...equip, itemId: null }).expect(200)).body).toEqual(
+      bought[0].body,
+    );
+    expect((await get('/rooms/me').expect(200)).body.room.members[0].cosmetics ?? {}).toEqual({});
+    await request(app.getHttpServer())
+      .post('/api/rooms/me/leave')
+      .auth(auth.accessToken, { type: 'bearer' })
+      .expect(204);
+  });
+
+  it('서로 다른 상품을 동시에 구매해도 잔액을 초과할 수 없다', async () => {
+    const session = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ username: other.username, password })
+      .expect(200);
+    const [first, second] = SHOP_ITEMS.filter((item) => item.price === SHOP_WIN_REWARD);
+    const attempts = await Promise.all(
+      [first, second].map((item) =>
+        request(app.getHttpServer())
+          .post('/api/shop/purchase')
+          .auth(session.body.accessToken, { type: 'bearer' })
+          .send({ itemId: item.id }),
+      ),
+    );
+    expect(attempts.map((result) => result.status).sort()).toEqual([200, 409]);
+    expect(attempts.find((result) => result.status === 409)?.body.code).toBe(
+      'SHOP_INSUFFICIENT_FUNDS',
+    );
+    const response = await request(app.getHttpServer())
+      .get('/api/shop')
+      .auth(session.body.accessToken, { type: 'bearer' })
+      .expect(200);
+    expect(response.body.balance).toBe(0);
+    expect(response.body.owned).toEqual([attempts[0].status === 200 ? first.id : second.id]);
+  });
+
   it('동시 중복 정산도 1회만 저장한다', async () => {
+    const before = (await get('/shop').expect(200)).body.balance;
     const input = game('race');
     const results = await Promise.all([settlement.settle(input), settlement.settle(input)]);
     expect(results.filter((result) => result.saved)).toHaveLength(1);
+    expect((await get('/shop').expect(200)).body.balance).toBe(before + SHOP_WIN_REWARD);
     expect(await prisma.gameResult.count({ where: { gameId: input.gameId } })).toBe(2);
   });
 
   it('중간 결과 저장 실패 시 게임·결과를 모두 롤백한다', async () => {
+    const before = (await get('/shop').expect(200)).body.balance;
     const input = game('rollback');
     input.players[1].userId = 2147483647;
     await expect(settlement.settle(input)).rejects.toThrow();
+    expect((await get('/shop').expect(200)).body.balance).toBe(before);
     expect(await prisma.game.count({ where: { id: input.gameId } })).toBe(0);
     expect(await prisma.gameResult.count({ where: { gameId: input.gameId } })).toBe(0);
   });
