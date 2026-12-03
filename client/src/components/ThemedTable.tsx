@@ -1,3 +1,4 @@
+import { ExtraTableArt } from './ExtraTableArt';
 import { useId } from 'react';
 import defaultTable from '../assets/game/table.png';
 import '../styles/themed-table.css';
@@ -256,7 +257,7 @@ function GrandLine({ id }: { id: string }) {
 
 export function ThemedTable({ skin, className }: { skin?: string; className?: string }) {
   const id = useId().replace(/:/g, '');
-  if (skin !== 'table-lagoon' && skin !== 'table-midnight')
+  if (!['table-lagoon', 'table-midnight', 'table-mystic', 'table-sakura'].includes(skin ?? ''))
     return <img className={className} src={defaultTable} width="600" height="530" alt="" />;
   return (
     <svg
@@ -268,7 +269,13 @@ export function ThemedTable({ skin, className }: { skin?: string; className?: st
       aria-hidden="true"
       focusable="false"
     >
-      {skin === 'table-lagoon' ? <LeagueArena id={id} /> : <GrandLine id={id} />}
+      {skin === 'table-lagoon' ? (
+        <LeagueArena id={id} />
+      ) : skin === 'table-midnight' ? (
+        <GrandLine id={id} />
+      ) : (
+        <ExtraTableArt skin={skin!} id={id} />
+      )}
     </svg>
   );
 }

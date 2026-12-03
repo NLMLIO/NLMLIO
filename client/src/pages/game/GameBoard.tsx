@@ -157,7 +157,11 @@ export function GameBoard({
               }
             >
               {player.topCard ? (
-                <FruitCard key={player.cardKey} card={player.topCard} />
+                <FruitCard
+                  key={player.cardKey}
+                  card={player.topCard}
+                  skin={player.cosmetics?.card}
+                />
               ) : (
                 <EmptyCardSlot />
               )}
@@ -388,6 +392,7 @@ export function GameBoard({
           </p>
         )}
         <ActionBar
+          cardSkin={me.cosmetics?.card}
           nickname={me.nickname}
           nameplate={me.cosmetics?.nameplate}
           deckCount={me.deckCount}

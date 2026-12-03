@@ -1,3 +1,4 @@
+import { CardBack } from './FruitCard';
 import { CosmeticName } from '../../components/CosmeticAppearance';
 import type { MyPhase } from './game-view';
 
@@ -25,6 +26,7 @@ function phaseLabel(phase: MyPhase, turnNickname?: string, turnSeconds?: number)
 
 interface ActionBarProps {
   nickname: string;
+  cardSkin?: string;
   nameplate?: string;
   deckCount: number;
   phase: MyPhase;
@@ -51,6 +53,7 @@ interface ActionBarProps {
 /** 화면 아래 내 상태 바: 내 덱 수, 카드 내기(J), 종(SPACE) 단축키 안내 */
 export function ActionBar({
   nickname,
+  cardSkin,
   nameplate,
   deckCount,
   phase,
@@ -72,9 +75,9 @@ export function ActionBar({
   return (
     <section className={`action-bar ${phase}`} aria-label="내 상태">
       <div className="my-deck" aria-hidden="true">
-        <span />
-        <span />
-        <span />
+        <CardBack skin={cardSkin} />
+        <CardBack skin={cardSkin} />
+        <CardBack skin={cardSkin} />
       </div>
       {emote && (
         <span key={emoteKey ?? emote} className="player-emote my-emote">

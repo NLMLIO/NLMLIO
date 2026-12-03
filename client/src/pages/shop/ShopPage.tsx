@@ -15,6 +15,7 @@ import { PageState } from '../../components/PageState';
 import { useApiResource } from '../../hooks/use-api-resource';
 import { ThemedBell } from '../../components/ThemedBell';
 import { ThemedHandArt } from '../../components/ThemedHandArt';
+import { FruitCard, CardBack } from '../game/FruitCard';
 import { ThemedTable } from '../../components/ThemedTable';
 import '../../styles/shop.css';
 
@@ -22,6 +23,7 @@ const CATEGORIES: Record<CosmeticCategory, string> = {
   bell: '종',
   hand: '손',
   table: '테이블',
+  card: '카드',
   nameplate: '이름 테두리',
   profile: '프로필 장식',
 };
@@ -49,6 +51,12 @@ function Preview({ item, nickname }: { item: ShopItem; nickname: string }) {
         </span>
       )}
       {item.category === 'table' && <ThemedTable skin={item.id} className="sample-themed-table" />}
+      {item.category === 'card' && (
+        <div className="shop-card-pair">
+          <CardBack skin={item.id} />
+          <FruitCard skin={item.id} card={{ fruit: 'STRAWBERRY', count: 3 }} />
+        </div>
+      )}
       {item.category === 'nameplate' && (
         <div className="sample-nameplate">
           <CosmeticName name={nickname} skin={item.id} />

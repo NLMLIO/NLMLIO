@@ -1,6 +1,13 @@
 export const SHOP_WIN_REWARD = 100;
 
-export const COSMETIC_CATEGORIES = ['bell', 'hand', 'table', 'nameplate', 'profile'] as const;
+export const COSMETIC_CATEGORIES = [
+  'bell',
+  'hand',
+  'table',
+  'card',
+  'nameplate',
+  'profile',
+] as const;
 export type CosmeticCategory = (typeof COSMETIC_CATEGORIES)[number];
 export type EquippedCosmetics = Partial<Record<CosmeticCategory, string>>;
 
@@ -110,6 +117,70 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
     price: 500,
     color: '#a78cff',
     accent: '#74caff',
+  },
+
+  {
+    id: 'table-mystic',
+    category: 'table',
+    name: '생텀 포털',
+    description: '닥터 스트레인지의 황금 마법진과 에메랄드 차원',
+    price: 400,
+    color: '#e4aa43',
+    accent: '#64d5b1',
+  },
+  {
+    id: 'table-sakura',
+    category: 'table',
+    name: '귀살대의 밤',
+    description: '귀멸의 칼날에서 영감받은 달빛 등나무 정원',
+    price: 400,
+    color: '#ac8ad7',
+    accent: '#edb7df',
+  },
+  {
+    id: 'hand-panther',
+    category: 'hand',
+    name: '비브라늄 클로',
+    description: '블랙 팬서의 은빛 발톱과 보랏빛 에너지',
+    price: 400,
+    color: '#363246',
+    accent: '#ba75ff',
+  },
+  {
+    id: 'hand-pirate',
+    category: 'hand',
+    name: '해적왕의 주먹',
+    description: '루피의 붉은 소매와 패기가 흐르는 손',
+    price: 300,
+    color: '#c06748',
+    accent: '#f5ba47',
+  },
+  {
+    id: 'card-reactor',
+    category: 'card',
+    name: '스타크 프로토콜',
+    description: '아이언맨의 적금색 장갑과 푸른 리액터 회로',
+    price: 300,
+    color: '#802c36',
+    accent: '#72edff',
+  },
+  {
+    id: 'card-pirate',
+    category: 'card',
+    name: '원티드',
+    description: '원피스의 현상수배서와 밀짚모자 해적 문장',
+    price: 200,
+    color: '#dfc59a',
+    accent: '#846039',
+  },
+  {
+    id: 'card-moon',
+    category: 'card',
+    name: '문 프리즘',
+    description: '세일러문의 초승달과 분홍빛 별자리',
+    price: 400,
+    color: '#362b59',
+    accent: '#f5c5df',
   },
 ];
 

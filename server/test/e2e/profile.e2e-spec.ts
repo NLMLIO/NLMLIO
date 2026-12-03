@@ -349,6 +349,35 @@ describe('마이페이지·전적 실제 PostgreSQL/Redis 통합', () => {
     expect(dashboard.body.rank).toBe(response.body.me.rank);
   });
 
+  it('카드 스킨을 구매하고 장착하면 프로필에 반영되고 해제할 수 있다', async () => {
+    const item = SHOP_ITEMS.find((item) => item.category === 'card')!;
+    const account = await prisma.user.findUniqueOrThrow({ where: { id: me.id } });
+    await prisma.user.update({ where: { id: me.id }, data: { coins: item.price } });
+    try {
+      const purchase = await request(app.getHttpServer())
+        .post('/api/shop/purchase')
+        .auth(auth.accessToken, { type: 'bearer' })
+        .send({ itemId: item.id })
+        .expect(200);
+      expect(purchase.body.owned).toContain(item.id);
+      const equipped = await request(app.getHttpServer())
+        .post('/api/shop/equip')
+        .auth(auth.accessToken, { type: 'bearer' })
+        .send({ category: 'card', itemId: item.id })
+        .expect(200);
+      expect(equipped.body.equipped.card).toBe(item.id);
+      expect((await get('/users/me/dashboard').expect(200)).body.cosmetics.card).toBe(item.id);
+      await request(app.getHttpServer())
+        .post('/api/shop/equip')
+        .auth(auth.accessToken, { type: 'bearer' })
+        .send({ category: 'card', itemId: null })
+        .expect(200);
+      expect((await get('/shop').expect(200)).body.equipped.card).toBeUndefined();
+    } finally {
+      await prisma.user.update({ where: { id: me.id }, data: { coins: account.coins } });
+    }
+  });
+
   it('Refresh를 회전하고 이전 토큰의 재사용을 거부한다', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/auth/refresh')

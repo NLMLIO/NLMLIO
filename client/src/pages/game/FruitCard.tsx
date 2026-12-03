@@ -1,3 +1,4 @@
+import '../../styles/card-skins.css';
 import type { Fruit } from '@nlmlio/shared';
 import bananaIcon from '../../assets/game/banana.svg';
 import limeIcon from '../../assets/game/lime.svg';
@@ -31,12 +32,13 @@ const SHINE = {
 };
 
 /** Night Line 카드: 어두운 카드에 과일을 선으로만 그린다 */
-export function FruitCard({ card }: { card: CardFace }) {
+export function FruitCard({ card, skin }: { card: CardFace; skin?: string }) {
   const cells = PIP_CELLS[card.count];
   const shine = card.sparkle ? SHINE[card.sparkle] : card.gilded ? SHINE[1] : undefined;
   return (
     <div
       className={`fruit-card${shine ? ` ${shine.className}` : ''}${card.boosted ? ' is-boosted' : ''}`}
+      data-card-skin={skin}
       role="img"
       aria-label={`${FRUIT_NAMES[card.fruit]} ${card.count}${shine ? ` ${shine.label}` : ''}${card.boosted ? ' +1' : ''}`}
     >
@@ -70,4 +72,14 @@ export function FruitCard({ card }: { card: CardFace }) {
 
 export function EmptyCardSlot() {
   return <div className="fruit-card-slot" aria-hidden="true" />;
+}
+
+export function CardBack({ skin }: { skin?: string }) {
+  return (
+    <div className="cosmetic-card-back" data-card-skin={skin} aria-hidden="true">
+      <span className="card-back-emblem">
+        {skin === 'card-pirate' ? '☠' : skin === 'card-moon' ? '☾' : '△'}
+      </span>
+    </div>
+  );
 }

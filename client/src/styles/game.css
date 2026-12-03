@@ -523,7 +523,7 @@
   width: 46px;
   height: 62px;
 }
-.my-deck span {
+.my-deck > span {
   position: absolute;
   width: 40px;
   height: 56px;
@@ -531,15 +531,15 @@
   border: 0.8px solid var(--border-default);
   border-radius: 5px;
 }
-.my-deck span:nth-child(1) {
+.my-deck > span:nth-child(1) {
   top: 0;
   left: 6px;
 }
-.my-deck span:nth-child(2) {
+.my-deck > span:nth-child(2) {
   top: 3px;
   left: 3px;
 }
-.my-deck span:nth-child(3) {
+.my-deck > span:nth-child(3) {
   top: 6px;
   left: 0;
   display: flex;
@@ -547,7 +547,7 @@
   justify-content: center;
   border-color: var(--accent-primary);
 }
-.my-deck span:nth-child(3)::after {
+.my-deck > span:nth-child(3)::after {
   content: '';
   width: 16px;
   height: 16px;

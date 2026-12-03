@@ -1,0 +1,122 @@
+.fruit-card[data-card-skin] {
+  border-width: 3px;
+}
+.fruit-card[data-card-skin='card-reactor']:not(.is-gilded):not(.is-rainbow):not(.is-cosmic) {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, #fff1 15px 16px),
+    linear-gradient(135deg, #682432, #1c2638);
+  border-color: #d8b465;
+  box-shadow:
+    inset 0 0 0 3px #421c29,
+    0 0 10px #48cbd344;
+}
+.fruit-card[data-card-skin='card-pirate']:not(.is-gilded):not(.is-rainbow):not(.is-cosmic) {
+  background: radial-gradient(ellipse, #37303b, #251f2c);
+  border-color: #987341;
+  box-shadow: inset 0 0 14px #68432477;
+}
+.fruit-card[data-card-skin='card-pirate'] .fruit-card-pips {
+  background: transparent;
+}
+.fruit-card[data-card-skin='card-moon']:not(.is-gilded):not(.is-rainbow):not(.is-cosmic) {
+  background:
+    radial-gradient(circle at 15% 18%, #fff9 1px, transparent 2px) 0 0 / 18px 23px,
+    linear-gradient(145deg, #493269, #24213e);
+  border-color: #e6be83;
+  box-shadow:
+    inset 0 0 0 2px #efa4d866,
+    0 0 10px #d291ce44;
+}
+.cosmetic-card-back {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: #252531;
+  border: 2px solid #454552;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.card-back-emblem {
+  color: #c5f428;
+  font-size: 24px;
+  font-weight: bold;
+}
+.cosmetic-card-back[data-card-skin='card-reactor'] {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 12px, #f8dc8822 13px 14px),
+    linear-gradient(145deg, #9d3b3e, #331e2d);
+  border: 3px solid #d8b465;
+}
+[data-card-skin='card-reactor'] .card-back-emblem {
+  color: #d6fcff;
+  border: 3px solid #90eeff;
+  border-radius: 50%;
+  width: 60%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 15px #5deeff,
+    inset 0 0 10px #5deeff;
+}
+.cosmetic-card-back[data-card-skin='card-pirate'] {
+  background: radial-gradient(ellipse, #f5e7c9, #b18c55);
+  border: 3px double #6b4e2e;
+}
+[data-card-skin='card-pirate'] .card-back-emblem {
+  color: #573b28;
+  font-size: 36px;
+  transform: rotate(-8deg);
+}
+.cosmetic-card-back[data-card-skin='card-moon'] {
+  background:
+    radial-gradient(circle at 20% 23%, #fff 1px, transparent 2px) 0 0 / 19px 23px,
+    linear-gradient(145deg, #654880, #302d51);
+  border: 3px double #e8c784;
+}
+[data-card-skin='card-moon'] .card-back-emblem {
+  color: #fbe0a0;
+  font-size: 45px;
+  text-shadow: 0 0 12px #f29fcf;
+}
+.shop-card-pair {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: rotate(-6deg);
+  height: 130px;
+}
+.shop-card-pair > * {
+  position: relative !important;
+  width: 82px !important;
+  height: 118px !important;
+  transform: none !important;
+}
+.shop-card-pair .fruit-card {
+  margin-top: 10px;
+}
+.my-deck .cosmetic-card-back {
+  position: absolute;
+  inset: 0;
+}
+.my-deck .cosmetic-card-back:nth-child(1) {
+  transform: translate(-5px, -5px) rotate(-5deg);
+}
+.my-deck .cosmetic-card-back:nth-child(2) {
+  transform: translate(-2px, -2px);
+}
+
+.shop-card-pair .fruit-card-pips {
+  transform: scale(0.7);
+  transform-origin: top left;
+}
+.my-deck .card-back-emblem {
+  font-size: 20px;
+}
+.my-deck [data-card-skin='card-pirate'] .card-back-emblem,
+.my-deck [data-card-skin='card-moon'] .card-back-emblem {
+  font-size: 30px;
+}

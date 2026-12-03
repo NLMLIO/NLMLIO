@@ -97,6 +97,10 @@ function ArmoredFinger({
 }
 
 export function EquippedArmDetail({ skin }: { skin?: string }) {
+  if (skin === 'hand-panther')
+    return <path d="m36 95 20-18 24 18-23 15z" fill="#3b304d" stroke="#ba75ff" strokeWidth="3" />;
+  if (skin === 'hand-pirate')
+    return <path d="m22 120 47 5-3 13-44-4z" fill="#da3438" stroke="#f5ba47" strokeWidth="3" />;
   if (skin === 'hand-arcade')
     return (
       <g transform="translate(60 92) scale(1.12)">
@@ -148,7 +152,47 @@ export function ThemedHandArt({ skin, children }: { skin: string; children?: Rea
           <stop offset="1" stopColor="#91142b" />
         </linearGradient>
       </defs>
-      {spider ? (
+      {skin === 'hand-panther' || skin === 'hand-pirate' ? (
+        <g clipPath={`url(#${id}-shape)`}>
+          <path
+            d={glove}
+            fill={skin === 'hand-panther' ? '#262335' : '#b9573f'}
+            stroke="#171422"
+            strokeWidth="3"
+          />
+          {skin === 'hand-panther' ? (
+            <>
+              <path
+                d="m32 56 15 13 12-16 17 14 15-10M24 83l20 11 13-15 21 10 15-13M34 115l24 12 25-16"
+                fill="none"
+                stroke="#ba77ff"
+                strokeWidth="2.5"
+              />
+              <path
+                d="m23 20 3 28 6 3-4-31m17-15 3 35 6 2-4-36m24 5-1 32 5 1 1-32m18 23-5 22 4 2 6-23"
+                fill="#e5d9ed"
+                stroke="#878196"
+                strokeWidth="1.5"
+              />
+              <path d="m34 77 20-8 24 8-20 28z" fill="#4b3c61" stroke="#ac76e4" strokeWidth="2" />
+              <path d="m45 78 11 7-5-13m18 6-11 7 5-13" fill="#cbb2f1" />
+            </>
+          ) : (
+            <>
+              <path d="M3 70q26 12 49 1t55-8v45H3z" fill="#332329" />
+              <path
+                d="m35 82 14 9 10-12 15 10 14-8M27 93l17 10 15-12 17 9 15-7"
+                fill="none"
+                stroke="#ed5d4e"
+                strokeWidth="2"
+              />
+              <path d="m22 116 69-3-5 31H26z" fill="#db3436" stroke="#772334" strokeWidth="3" />
+              <path d="m25 120 62-3-2 8-59 3z" fill="#f1c966" />
+              <path d="m55 123 7-5 6 6-6 5z" fill="#fff0ad" />
+            </>
+          )}
+        </g>
+      ) : spider ? (
         <>
           <path d={glove} fill={`url(#${id}-cloth)`} />
           <g clipPath={`url(#${id}-shape)`}>
