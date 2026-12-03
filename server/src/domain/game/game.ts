@@ -14,6 +14,7 @@ import type {
   BellMovePublic,
   GameAction,
   GameSnapshot,
+  EquippedCosmetics,
   SettleGameInput,
   SkillChoice,
   SkillStateEvent,
@@ -62,7 +63,7 @@ export interface StartGameInput {
   gameId: string;
   roomCode: string;
   roomName: string;
-  players: { userId: number; nickname: string }[];
+  players: { userId: number; nickname: string; cosmetics?: EquippedCosmetics }[];
   now: number;
 }
 export class GameRuleError extends Error {
@@ -197,7 +198,7 @@ export class Game {
   ) {
     const { hands, remainder } = deck.deal(input.players.length);
     this.players = input.players.map(
-      (user, index) => new GamePlayer(user.userId, user.nickname, hands[index]),
+      (user, index) => new GamePlayer(user.userId, user.nickname, hands[index], user.cosmetics),
     );
     this.table = new Table(this.players.map((player) => player.userId));
     this.pile = remainder;
@@ -890,6 +891,7 @@ export class Game {
       players: this.players.map((player) => ({
         userId: player.userId,
         nickname: player.nickname,
+        cosmetics: player.cosmetics,
         status: player.status,
         connected: player.connected,
         handCount: player.handCount,

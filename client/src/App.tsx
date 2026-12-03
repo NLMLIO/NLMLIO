@@ -10,6 +10,7 @@ import { GamePage } from './pages/game/GamePage';
 import { GamePreviewPage } from './pages/game/GamePreviewPage';
 import { CreateRoomPage } from './pages/lobby/CreateRoomPage';
 import { LobbyPage } from './pages/lobby/LobbyPage';
+import { ShopPage } from './pages/shop/ShopPage';
 import { MyPage } from './pages/mypage/MyPage';
 import { HistoryPage } from './pages/ranking/HistoryPage';
 import { RankingPage } from './pages/ranking/RankingPage';
@@ -21,6 +22,7 @@ import './styles/skill-motion.css';
 
 const PAGES = [
   'lobby',
+  'shop',
   'mypage',
   'history',
   'ranking',
@@ -145,6 +147,9 @@ export function App() {
           <a href="#history" aria-current={page === 'history' ? 'page' : undefined}>
             전적
           </a>
+          <a href="#shop" aria-current={page === 'shop' ? 'page' : undefined}>
+            상점
+          </a>
           <a href="#mypage" aria-current={page === 'mypage' ? 'page' : undefined}>
             마이페이지
           </a>
@@ -173,6 +178,7 @@ export function App() {
           }}
         />
       )}
+      {page === 'shop' && <ShopPage nickname={user.nickname} />}
       {page === 'history' && <HistoryPage />}
       {page === 'ranking' && <RankingPage />}
       {page === 'create-room' && (

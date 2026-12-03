@@ -55,16 +55,16 @@ const fragments = [
   ['45% 72%, 61% 62%, 100% 80%, 100% 100%, 50% 100%', 21, 34, 20],
 ] as const;
 
-export function BrokenBell({ strike }: { strike: boolean }) {
+export function BrokenBell({ strike, image }: { strike: boolean; image?: string }) {
   return (
     <span className={`broken-bell-pieces${strike ? ' on-impact' : ''}`} aria-hidden="true">
       {fragments.map(([polygon, dx, dy, spin]) => (
         <i
           key={polygon}
-          className="bell-fragment"
+          className={image ? 'bell-fragment is-themed' : 'bell-fragment'}
           style={
             {
-              backgroundImage: `url("${bell}")`,
+              backgroundImage: `url("${image ?? bell}")`,
               clipPath: `polygon(${polygon})`,
               '--dx': `${dx}px`,
               '--dy': `${dy}px`,

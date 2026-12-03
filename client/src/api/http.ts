@@ -128,6 +128,8 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   NOT_YOUR_TURN: '내 차례가 아니에요.',
   SPECTATOR_FORBIDDEN: '관전 중에는 카드를 내거나 종을 칠 수 없어요.',
   GAME_NOT_FOUND: '진행 중인 게임이 없어요.',
+  SHOP_INSUFFICIENT_FUNDS: '코인이 부족해요. 잔액을 다시 확인해주세요.',
+  SHOP_NOT_OWNED: '보유한 스킨만 장착할 수 있어요.',
   GAME_ENDED: '이미 끝난 게임이에요.',
   GAME_NOT_FINISHED: '아직 게임이 진행 중이에요.',
   GAME_RESULT_PENDING: '결과를 저장하는 중이에요. 잠시 후 다시 시도해주세요.',

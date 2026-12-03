@@ -1,4 +1,4 @@
-import type { Fruit, SkillId } from '@nlmlio/shared';
+import type { EquippedCosmetics, Fruit, SkillId } from '@nlmlio/shared';
 import type { SkillsView } from './skill/skill-view';
 
 /**
@@ -48,6 +48,7 @@ export interface SeatOutcome {
 }
 
 export interface PlayerView {
+  cosmetics?: EquippedCosmetics;
   id: string;
   nickname: string;
   color: PlayerColor;
@@ -131,7 +132,13 @@ export interface GameView {
   players: PlayerView[];
   /** false면 첫 번째 자리는 처음부터 관전한 나라서 테이블 카드 자리를 그리지 않는다 */
   selfSeated?: boolean;
-  spectators?: { id: string; nickname: string; emote?: string; emoteKey?: number }[];
+  spectators?: {
+    id: string;
+    nickname: string;
+    cosmetics?: EquippedCosmetics;
+    emote?: string;
+    emoteKey?: number;
+  }[];
   myPhase: MyPhase;
   /** 지금 차례인 플레이어 닉네임(waiting일 때 표시) */
   turnNickname?: string;

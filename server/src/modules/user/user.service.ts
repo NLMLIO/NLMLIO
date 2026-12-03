@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ErrorCode } from '@nlmlio/shared';
+import { ErrorCode, toEquippedCosmetics } from '@nlmlio/shared';
 import type {
   DashboardResponse,
   NicknameCheckResponse,
@@ -69,6 +69,7 @@ export class UserService {
     if (!standing) throw appError(ErrorCode.USER_NOT_FOUND);
     return {
       user: toPublicUser(user),
+      cosmetics: toEquippedCosmetics(user.equipped),
       rank: standing.rank,
       stats: new PlayerStatistics(totals).toSnapshot(),
     };

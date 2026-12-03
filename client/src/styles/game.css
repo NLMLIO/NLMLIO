@@ -589,7 +589,7 @@
   line-height: 1.1;
   white-space: nowrap;
 }
-.action-bar-name span {
+.action-bar-name .action-deck-count {
   display: flex;
   gap: 9px;
   color: var(--text-secondary);
@@ -914,7 +914,7 @@
   transform: translate(123px, 175px);
   overflow: visible;
 }
-.player-hand path {
+.player-hand > :where(svg:not(.themed-hand-art)) > path {
   fill: #f5e5d0;
   stroke: #332b29;
   stroke-width: 3;

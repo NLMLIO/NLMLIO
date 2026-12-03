@@ -1,0 +1,38 @@
+.themed-hand-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.themed-hand-art .themed-injury-tint {
+  opacity: 0;
+  pointer-events: none;
+}
+.player-hand[data-injured='3'] .themed-injury-tint {
+  opacity: 0.43;
+}
+.player-hand[data-injured='2'] .themed-injury-tint {
+  opacity: 0.29;
+}
+.player-hand[data-injured='1'] .themed-injury-tint {
+  opacity: 0.15;
+}
+
+.player-hand[data-skin='hand-arcade'] .muscle-hand .hand-skin {
+  fill: var(--hand-skin, #e6293e);
+}
+.player-hand[data-skin='hand-arcade'] .muscle-hand .hand-shadow {
+  fill: var(--hand-shadow, #234787);
+}
+.player-hand[data-skin='hand-arcade'] .muscle-hand .hand-cuff {
+  fill: #2855a6;
+}
+.player-hand[data-skin='hand-frost'] .muscle-hand .hand-skin {
+  fill: var(--hand-skin, #dcab53);
+}
+.player-hand[data-skin='hand-frost'] .muscle-hand .hand-shadow {
+  fill: var(--hand-shadow, #946024);
+}
+.player-hand[data-skin='hand-frost'] .muscle-hand .hand-cuff {
+  fill: #7c5225;
+}

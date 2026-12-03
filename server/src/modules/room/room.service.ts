@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
-import { ErrorCode, RoomStatus } from '@nlmlio/shared';
+import { ErrorCode, RoomStatus, toEquippedCosmetics } from '@nlmlio/shared';
 import type {
+  EquippedCosmetics,
   CreateRoomRequest,
   CurrentRoomResponse,
   RoomResponse,
@@ -16,6 +17,15 @@ import { RoomEvents } from './room.events';
 import { RoomGameLifecycle } from './room-game.lifecycle';
 
 const MAX_CODE_ATTEMPTS = 20;
+
+function roomUser(account: UserAccount) {
+  const cosmetics = toEquippedCosmetics(account.equipped);
+  return {
+    userId: account.id,
+    nickname: account.nickname,
+    ...(Object.keys(cosmetics).length ? { cosmetics } : {}),
+  };
+}
 
 @Injectable()
 export class RoomService {
@@ -37,7 +47,7 @@ export class RoomService {
     const room = Room.create({
       code,
       name: input.roomName,
-      host: { userId: account.id, nickname: account.nickname },
+      host: roomUser(account),
     });
     this.rooms.add(room, account.id);
     this.events.subscribe(account.id, code);
@@ -49,7 +59,7 @@ export class RoomService {
     if (this.rooms.findByMember(account.id)) throw appError(ErrorCode.ALREADY_IN_ROOM);
     const room = this.rooms.findByCode(code);
     if (!room) throw appError(ErrorCode.ROOM_NOT_FOUND);
-    this.rule(() => room.join({ userId: account.id, nickname: account.nickname }));
+    this.rule(() => room.join(roomUser(account)));
     this.rooms.addMember(room, account.id);
     this.events.subscribe(account.id, code);
     this.events.notice(code, { type: 'joined', nickname: account.nickname });
@@ -60,6 +70,13 @@ export class RoomService {
 
   current(account: UserAccount): CurrentRoomResponse {
     return { room: this.memberRoom(account.id) };
+  }
+
+  updateCosmetics(userId: number, cosmetics: EquippedCosmetics): void {
+    const room = this.rooms.findByMember(userId);
+    if (!room) return;
+    room.updateCosmetics(userId, cosmetics);
+    this.events.state(room);
   }
 
   async rename(userId: number, nickname: string): Promise<void> {
