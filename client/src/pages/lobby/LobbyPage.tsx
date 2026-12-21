@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react';
-import { MAX_PLAYERS, ROOM_CODE_PATTERN } from '@nlmlio/shared';
+import { MAX_PLAYERS, MIN_PLAYERS, ROOM_CODE_LENGTH, ROOM_CODE_PATTERN } from '@nlmlio/shared';
 import type { JoinRoomRequest, PublicUser, RoomResponse } from '@nlmlio/shared';
 import { api, errorMessage } from '../../api/http';
 import { useRoomStore } from '../../stores/room-store';
 
 const STEPS = [
-  ['01', '방 만들기', '방장이 방 이름을 정하면 6자리 방 코드가 생겨요.'],
-  ['02', '코드 공유', '대기실의 6자리 방 코드를 친구에게 보내요.'],
-  ['03', '게임 시작', '참가자가 2명 이상 모이면 방장이 게임을 시작해요.'],
+  ['01', '방 만들기', `방장이 방 이름을 정하면 ${ROOM_CODE_LENGTH}자리 방 코드가 생겨요.`],
+  ['02', '코드 공유', `대기실의 ${ROOM_CODE_LENGTH}자리 방 코드를 친구에게 보내요.`],
+  ['03', '게임 시작', `참가자가 ${MIN_PLAYERS}명 이상 모이면 방장이 게임을 시작해요.`],
 ] as const;
 
 export function LobbyPage({
@@ -43,7 +43,7 @@ export function LobbyPage({
     <main className="lobby">
       <section className="lobby-main" aria-labelledby="lobby-title">
         <h1 id="lobby-title">게임 시작</h1>
-        <p className="mono-label">ALL ROOMS PRIVATE · 6자리 코드로만 참가</p>
+        <p className="mono-label">ALL ROOMS PRIVATE · {ROOM_CODE_LENGTH}자리 코드로만 참가</p>
         {notice && (
           <p className="lobby-notice" role="status">
             {notice}
@@ -64,7 +64,7 @@ export function LobbyPage({
             <p className="mono-label lime">CREATE ROOM</p>
             <h2>방 만들기</h2>
             <p className="lobby-card-desc">
-              방을 만들면 6자리 방 코드가 생겨요.
+              방을 만들면 {ROOM_CODE_LENGTH}자리 방 코드가 생겨요.
               <br />
               코드를 친구에게 보내면 바로 함께할 수 있어요.
             </p>
@@ -84,26 +84,28 @@ export function LobbyPage({
             <p className="mono-label">JOIN WITH CODE</p>
             <h2>코드로 참가</h2>
             <p className="lobby-card-desc">
-              친구에게 받은 6자리 방 코드를 입력하세요.
+              친구에게 받은 {ROOM_CODE_LENGTH}자리 방 코드를 입력하세요.
               <br />
               게임 중인 방은 관전자로 참가해요.
             </p>
             <div className="lobby-card-actions">
               <label className="code-boxes">
-                <span className="visually-hidden">방 코드 6자리</span>
+                <span className="visually-hidden">방 코드 {ROOM_CODE_LENGTH}자리</span>
                 <input
                   value={code}
-                  onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                  onChange={(event) =>
+                    setCode(event.target.value.replace(/\D/g, '').slice(0, ROOM_CODE_LENGTH))
+                  }
                   inputMode="numeric"
                   autoComplete="off"
-                  maxLength={6}
+                  maxLength={ROOM_CODE_LENGTH}
                   disabled={!!currentRoom}
                 />
-                {Array.from({ length: 6 }, (_, index) => (
+                {Array.from({ length: ROOM_CODE_LENGTH }, (_, index) => (
                   <span
                     key={index}
                     className="code-box"
-                    data-active={index === Math.min(code.length, 5) || undefined}
+                    data-active={index === Math.min(code.length, ROOM_CODE_LENGTH - 1) || undefined}
                   >
                     {code[index]}
                   </span>

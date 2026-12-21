@@ -6,6 +6,9 @@ import { ErrorCode } from '@nlmlio/shared';
 import { appError } from '../app-error';
 import type { UserAccount } from '../../domain/user/account';
 
+/** 닉네임 중복 확인 결과를 가입·변경에 쓸 수 있는 시간 */
+const NICKNAME_PROOF_TTL_SECONDS = 10 * 60;
+
 interface SessionClaims {
   sub: number;
   version: number;
@@ -94,7 +97,7 @@ export class TokenService implements OnModuleInit {
       {
         secret: this.secret('access'),
         algorithm: 'HS256',
-        expiresIn: 600,
+        expiresIn: NICKNAME_PROOF_TTL_SECONDS,
       },
     );
   }

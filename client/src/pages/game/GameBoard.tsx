@@ -11,7 +11,14 @@ import { ActionBar } from './ActionBar';
 import { Bell } from './Bell';
 import { EmptyCardSlot, FruitCard } from './FruitCard';
 import { GameChat } from './GameChat';
-import { bellCenter, seatPlacements, type GameView } from './game-view';
+import {
+  BOARD_WIDTH,
+  SCREEN_HEIGHT,
+  TABLE_CENTER,
+  bellCenter,
+  seatPlacements,
+  type GameView,
+} from './game-view';
 import { PlayerSeat, playerColorStyle } from './PlayerSeat';
 import { SkillPick } from './skill/SkillPick';
 import { BellBlast, FistImpact, RevolverWreck, SkillMotion } from './skill/SkillMotion';
@@ -213,8 +220,8 @@ export function GameBoard({
           <svg
             key={`shot-${view.shot.key}`}
             className="roulette-shot"
-            width="1100"
-            height="900"
+            width={BOARD_WIDTH}
+            height={SCREEN_HEIGHT}
             aria-label={
               view.shot.fired === 'live'
                 ? '룰렛 실탄 발사'
@@ -283,8 +290,8 @@ export function GameBoard({
               className={`player-hand-track${handIndex >= 0 ? ' is-striking' : ''}`}
               style={
                 {
-                  left: 550,
-                  top: 440,
+                  left: TABLE_CENTER.x,
+                  top: TABLE_CENTER.y,
                   '--hand-angle': `${placements[index].rotation}deg`,
                   '--hand-stack-index': Math.max(0, handIndex),
                   ...playerColorStyle(player.color),

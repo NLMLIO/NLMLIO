@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { SKILL_PICK_EVERY } from '@nlmlio/shared';
+import { SKILL_CANDIDATE_COUNT, SKILL_PICK_EVERY, SKILL_PICK_TIME_MS } from '@nlmlio/shared';
 import { SkillCard } from './SkillCard';
 import { SkillSlot } from './SkillSlot';
 import { SLOT_KEYS, clock, firstEmptySlot, isFull } from './skill-view';
 import type { SkillPickHandler, SkillPickView, SkillSlotView } from './skill-view';
+
+const PICK_SECONDS = SKILL_PICK_TIME_MS / 1000;
 
 /**
  * 시작 시와 매 3라운드 종료 후 뜨는 스킬 선택 창(Figma 21 · 21-1, FUNC-009-01~03). 게임 화면 전체(1440×900)를 덮는다.
@@ -70,8 +72,8 @@ export function SkillPick({
         {spectator
           ? `관전자는 게임 시작 시와 ${SKILL_PICK_EVERY}라운드마다 관전자용 스킬 하나를 골라요. 같은 스킬이 여러 장 나올 수 있어요.`
           : full
-            ? '칸이 가득 찼어요. 바꿀 칸을 누르고 스킬을 고르거나, 받지 않을 수 있어요. 10초가 지나면 받지 않아요.'
-            : `게임 시작 시와 ${SKILL_PICK_EVERY}라운드마다 스킬 3개가 나와요. 하나를 골라 빈 칸에 넣어요. 10초 안에 안 고르면 무작위로 들어가요.`}
+            ? `칸이 가득 찼어요. 바꿀 칸을 누르고 스킬을 고르거나, 받지 않을 수 있어요. ${PICK_SECONDS}초가 지나면 받지 않아요.`
+            : `게임 시작 시와 ${SKILL_PICK_EVERY}라운드마다 스킬 ${SKILL_CANDIDATE_COUNT}개가 나와요. 하나를 골라 빈 칸에 넣어요. ${PICK_SECONDS}초 안에 안 고르면 무작위로 들어가요.`}
       </p>
       <div className="skill-pick-cards">
         {pick.candidates.map((skillId, index) => {

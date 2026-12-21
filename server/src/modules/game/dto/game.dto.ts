@@ -9,7 +9,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { BELL_SHELL_KEYS, SkillId } from '@nlmlio/shared';
+import { BELL_SHELL_KEYS, SKILL_SLOT_COUNT, SkillId } from '@nlmlio/shared';
 import type {
   BellRingRequest,
   CardPlayRequest,
@@ -35,7 +35,7 @@ export class SkillPickDto extends GameIdDto implements SkillPickRequest {
 }
 /** 스킬 사용(FUNC-009-04). 보유 칸 번호와 대상(대상 지정 스킬만)을 보낸다 */
 export class SkillUseDto extends GameIdDto implements SkillUseRequest {
-  @IsInt() @Min(0) @Max(2) slot!: number;
+  @IsInt() @Min(0) @Max(SKILL_SLOT_COUNT - 1) slot!: number;
   @IsOptional() @IsEnum(SkillId) expectedSkillId?: SkillId;
   @IsOptional() @IsInt() @Min(1) targetUserId?: number;
 }

@@ -38,6 +38,7 @@ describe('다중 탭 Refresh 경쟁', () => {
     const exports = {};
     runInNewContext(script, {
       exports,
+      require,
       fetch,
       navigator: { locks },
       window: { dispatchEvent: () => {} },

@@ -1,5 +1,6 @@
 import { ThemedBell } from '../../components/ThemedBell';
 import { THEMED_BELL_IMAGES } from '../../assets/game/themed-bell-images';
+import { skinEntry } from '../../components/skin-props';
 import type { RevolverPublic } from '@nlmlio/shared';
 import bellIcon from '../../assets/game/bell.svg';
 import bellMisfireIcon from '../../assets/game/bell-misfire.svg';
@@ -51,7 +52,7 @@ export function Bell({
   shellBreak,
   revolver,
 }: BellProps) {
-  const themeImage = THEMED_BELL_IMAGES[skin];
+  const themeImage = skinEntry(THEMED_BELL_IMAGES, skin);
   const shell = broken ? undefined : activeShell;
   const center = bellCenter(moved, !!shell);
   const keyChip = hackKey ?? moved?.key;
