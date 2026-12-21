@@ -1,5 +1,10 @@
 import { IsString, Matches, MaxLength } from 'class-validator';
-import { NICKNAME_PATTERN, PASSWORD_PATTERN, USERNAME_PATTERN } from '@nlmlio/shared';
+import {
+  NICKNAME_PATTERN,
+  PASSWORD_LENGTH,
+  PASSWORD_PATTERN,
+  USERNAME_PATTERN,
+} from '@nlmlio/shared';
 import type { LoginRequest, RegisterRequest } from '@nlmlio/shared';
 
 export class LoginDto implements LoginRequest {
@@ -8,7 +13,7 @@ export class LoginDto implements LoginRequest {
   username!: string;
 
   @IsString()
-  @MaxLength(64)
+  @MaxLength(PASSWORD_LENGTH.max)
   password!: string;
 }
 

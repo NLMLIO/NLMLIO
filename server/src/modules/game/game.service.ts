@@ -31,6 +31,11 @@ import { GameFactory } from './game.factory';
 import { GameResultService } from './game-result.service';
 import { GameTimers } from './game-timers';
 
+/** 결과·스냅샷 저장에 실패했을 때 다시 시도하기까지의 시간 */
+const PERSIST_RETRY_MS = 1_000;
+/** 게임에 참여 중이 아닌 사람의 연결이 끊긴 뒤 방에서 내보내기까지의 시간 */
+const WAITING_DISCONNECT_MS = 60_000;
+
 type Authorize = () => Promise<void>;
 const trusted: Authorize = async () => {};
 
@@ -395,7 +400,7 @@ export class GameService implements OnModuleInit {
       }
     }
     if (failed) {
-      this.timers.schedule(`retry:${game.roomCode}`, Date.now() + 1000, () => {
+      this.timers.schedule(`retry:${game.roomCode}`, Date.now() + PERSIST_RETRY_MS, () => {
         this.background(() => this.queue.run(game.roomCode, () => this.persist(session)));
       });
     } else this.timers.cancel(`retry:${game.roomCode}`);
@@ -538,7 +543,7 @@ export class GameService implements OnModuleInit {
     });
   }
   private scheduleWaitingDisconnect(userId: number, code: string): void {
-    this.timers.schedule(`connection:${userId}`, Date.now() + 60_000, () => {
+    this.timers.schedule(`connection:${userId}`, Date.now() + WAITING_DISCONNECT_MS, () => {
       if (this.connections.get(userId)?.size || this.rooms.memberRoom(userId)?.code !== code)
         return;
       const session = this.games.get(code);

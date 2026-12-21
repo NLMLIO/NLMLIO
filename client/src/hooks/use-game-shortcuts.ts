@@ -15,6 +15,10 @@ interface GameShortcuts {
   bells?: { key: string; run: () => void }[];
 }
 
+/** 한글 등을 조합하는 중에 온 키 입력인지. 일부 브라우저는 `isComposing` 대신 keyCode 229로만 알려 준다 */
+export const isComposing = (event: KeyboardEvent): boolean =>
+  event.isComposing || event.keyCode === 229;
+
 const SLOT_CODES = ['KeyQ', 'KeyW', 'KeyE'];
 
 /** 게임 단축키. 채팅 입력 중에는 동작하지 않고, 핸들러가 없으면 그 키는 무시한다 */
@@ -27,8 +31,7 @@ export function useGameShortcuts(shortcuts: GameShortcuts) {
     function keydown(event: KeyboardEvent) {
       if (
         event.repeat ||
-        event.isComposing ||
-        event.keyCode === 229 ||
+        isComposing(event) ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||

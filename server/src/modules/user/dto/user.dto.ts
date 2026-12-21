@@ -9,7 +9,7 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { NICKNAME_PATTERN, PASSWORD_PATTERN } from '@nlmlio/shared';
+import { NICKNAME_PATTERN, PASSWORD_LENGTH, PASSWORD_PATTERN } from '@nlmlio/shared';
 import type { UpdateProfileRequest } from '@nlmlio/shared';
 
 export class PageQuery {
@@ -47,7 +47,7 @@ export class UpdateProfileDto implements UpdateProfileRequest {
 
   @ValidateIf((_object, value) => value !== undefined)
   @IsString()
-  @MaxLength(64)
+  @MaxLength(PASSWORD_LENGTH.max)
   currentPassword?: string;
 
   @ValidateIf((_object, value) => value !== undefined)

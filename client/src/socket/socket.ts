@@ -2,7 +2,6 @@ import { io } from 'socket.io-client';
 import type { Socket } from 'socket.io-client';
 import {
   ChatEvent,
-  ErrorCode,
   GameClientEvent,
   GameServerEvent,
   GameStatus,
@@ -33,6 +32,7 @@ import {
   codeMessage,
   getAccessToken,
   refreshSession,
+  isTokenError,
 } from '../api/http';
 import { playSound } from '../audio/sounds';
 import { gameActions, useGameStore } from '../stores/game-store';
@@ -97,7 +97,7 @@ export function connectSocket(): void {
     roomActions.connection(false);
   });
   current.on('connect_error', (error) => {
-    if (!['TOKEN_EXPIRED', 'TOKEN_INVALID'].includes(error.message)) return;
+    if (!isTokenError(error.message)) return;
     void reauthenticate(current);
   });
   current.on(RoomServerEvent.STATE, (room) => {
@@ -206,7 +206,11 @@ export async function sendIntent<E extends RoomIntent>(
 const ackMessage = (result: RoomAck | ChatAck | GameAck) =>
   result.ok ? null : codeMessage(result.code);
 
-const AUTH_ERRORS: string[] = [ErrorCode.TOKEN_EXPIRED, ErrorCode.TOKEN_INVALID];
+/** 액세스 토큰이 끝나기 이만큼 전에 미리 다시 발급받는다 */
+const REFRESH_AHEAD_MS = 30_000;
+const REFRESH_MIN_DELAY_MS = 1_000;
+const REFRESH_RETRY_MS = 5_000;
+const TOKEN_ACK_TIMEOUT_MS = 5_000;
 const reauthentications = new WeakMap<GameSocket, Promise<boolean>>();
 const tokenUpdates = new WeakMap<GameSocket, Promise<boolean>>();
 
@@ -215,7 +219,7 @@ function scheduleRefresh(target: GameSocket): void {
   if (socket !== target || !getAccessToken()) return;
   refreshTimer = setTimeout(
     () => void reauthenticate(target),
-    Math.max(1000, accessExpiresAt() - Date.now() - 30_000),
+    Math.max(REFRESH_MIN_DELAY_MS, accessExpiresAt() - Date.now() - REFRESH_AHEAD_MS),
   );
 }
 
@@ -228,7 +232,7 @@ function updateSocketToken(target: GameSocket): Promise<boolean> {
     if (socket !== target || !target.connected) return false;
     try {
       const result = await raw(target)
-        .timeout(5000)
+        .timeout(TOKEN_ACK_TIMEOUT_MS)
         .emitWithAck(SocketAuthEvent.REFRESH, { token });
       if (!result.ok) return false;
       chatRoom = null;
@@ -257,7 +261,7 @@ function reauthenticate(target: GameSocket): Promise<boolean> {
       }
       const updated = await updateSocketToken(target);
       if (!updated && socket === target)
-        refreshTimer = setTimeout(() => void reauthenticate(target), 5000);
+        refreshTimer = setTimeout(() => void reauthenticate(target), REFRESH_RETRY_MS);
       return updated;
     })
     .catch((error: unknown) => {
@@ -265,7 +269,7 @@ function reauthenticate(target: GameSocket): Promise<boolean> {
       if (error instanceof ApiError && error.status === 401)
         window.dispatchEvent(new Event('nlmlio:session-expired'));
       else if (socket === target)
-        refreshTimer = setTimeout(() => void reauthenticate(target), 5000);
+        refreshTimer = setTimeout(() => void reauthenticate(target), REFRESH_RETRY_MS);
       return false;
     })
     .finally(() => {
@@ -296,7 +300,7 @@ async function emitIntent(
       messages.onTimeout?.(current);
       return messages.timeout;
     }
-    if (!result.ok && attempt === 0 && AUTH_ERRORS.includes(result.code))
+    if (!result.ok && attempt === 0 && isTokenError(result.code))
       if (await reauthenticate(current)) continue;
     if (result.ok && 'ignored' in result && result.ignored) {
       if ('handAccepted' in result && result.handAccepted) return null;

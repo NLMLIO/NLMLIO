@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { SPIT_DRIP_MS, skillById, SkillId } from '@nlmlio/shared';
+import { SPIT_COVER_MS, SPIT_DRIP_MS, skillById, SkillId } from '@nlmlio/shared';
 import { GRADE_STYLE } from './skill-view';
 import { RAT_DEATH_MESSAGES, SMASHED_MESSAGES } from '../game-view';
 import type { RatDeathCause, TimeStopView } from '../game-view';
@@ -64,7 +64,9 @@ export function SkillSpitHint() {
   return (
     <p className="skill-hint spit-hint" style={hintStyle(SkillId.SPIT)} role="status">
       <b>으악!</b>
-      <span>3초 동안 가려지고, 3초 동안 흘러내려요</span>
+      <span>
+        {`${SPIT_COVER_MS / 1000}초 동안 가려지고, ${SPIT_DRIP_MS / 1000}초 동안 흘러내려요`}
+      </span>
     </p>
   );
 }

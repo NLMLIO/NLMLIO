@@ -1,6 +1,8 @@
-import { ExtraTableArt } from './ExtraTableArt';
-import { useId } from 'react';
+import { useId, type ComponentType } from 'react';
+import type { SkinId } from '@nlmlio/shared';
 import defaultTable from '../assets/game/table.png';
+import { MysticPortal, SakuraNight } from './ExtraTableArt';
+import { skinEntry } from './skin-props';
 import '../styles/themed-table.css';
 
 function LeagueArena({ id }: { id: string }) {
@@ -255,27 +257,30 @@ function GrandLine({ id }: { id: string }) {
   );
 }
 
+/** 테이블 그림의 크기(px). 스킨 그림도 같은 좌표계로 그린다 */
+const TABLE_SIZE = { width: 600, height: 530 };
+
+const TABLE_ART: Record<SkinId<'table'>, ComponentType<{ id: string }>> = {
+  'table-lagoon': LeagueArena,
+  'table-midnight': GrandLine,
+  'table-mystic': MysticPortal,
+  'table-sakura': SakuraNight,
+};
+
 export function ThemedTable({ skin, className }: { skin?: string; className?: string }) {
   const id = useId().replace(/:/g, '');
-  if (!['table-lagoon', 'table-midnight', 'table-mystic', 'table-sakura'].includes(skin ?? ''))
-    return <img className={className} src={defaultTable} width="600" height="530" alt="" />;
+  const Art = skinEntry(TABLE_ART, skin);
+  if (!Art) return <img className={className} src={defaultTable} {...TABLE_SIZE} alt="" />;
   return (
     <svg
       className={`themed-table ${className ?? ''}`}
       data-table-skin={skin}
-      viewBox="0 0 600 530"
-      width="600"
-      height="530"
+      viewBox={`0 0 ${TABLE_SIZE.width} ${TABLE_SIZE.height}`}
+      {...TABLE_SIZE}
       aria-hidden="true"
       focusable="false"
     >
-      {skin === 'table-lagoon' ? (
-        <LeagueArena id={id} />
-      ) : skin === 'table-midnight' ? (
-        <GrandLine id={id} />
-      ) : (
-        <ExtraTableArt skin={skin!} id={id} />
-      )}
+      <Art id={id} />
     </svg>
   );
 }

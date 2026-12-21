@@ -27,7 +27,7 @@ export interface ShopState {
   equipped: EquippedCosmetics;
 }
 
-export const SHOP_ITEMS: readonly ShopItem[] = [
+const ITEMS = [
   {
     id: 'bell-sunset',
     category: 'bell',
@@ -182,7 +182,16 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
     color: '#362b59',
     accent: '#f5c5df',
   },
-];
+] as const satisfies readonly ShopItem[];
+
+/** 상점에서 파는 스킨 목록의 원본. 여기에 추가하면 클라이언트의 그림 표에도 같은 id를 넣어야 타입 검사를 통과한다 */
+export const SHOP_ITEMS: readonly ShopItem[] = ITEMS;
+
+/** 종류별 스킨 id. 예: `SkinId<'hand'>` */
+export type SkinId<C extends CosmeticCategory> = Extract<
+  (typeof ITEMS)[number],
+  { category: C }
+>['id'];
 
 export function toEquippedCosmetics(value: unknown): EquippedCosmetics {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};

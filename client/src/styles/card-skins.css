@@ -1,30 +1,33 @@
+/* 과일면은 과일이 잘 보이게 기본 카드색에 가깝게 두고, 스킨 색은 테두리와 옅은 무늬로만 보여 준다 */
 .fruit-card[data-card-skin] {
   border-width: 3px;
+  /* 상점에는 게임 화면의 색 변수가 없어 기본 테두리 선언이 무효가 된다 */
+  border-style: solid;
 }
 .fruit-card[data-card-skin='card-reactor']:not(.is-gilded):not(.is-rainbow):not(.is-cosmic) {
   background:
-    repeating-linear-gradient(45deg, transparent 0 14px, #fff1 15px 16px),
-    linear-gradient(135deg, #682432, #1c2638);
+    repeating-linear-gradient(45deg, transparent 0 14px, #ffffff0a 15px 16px),
+    linear-gradient(135deg, #33212a, #1c212b);
   border-color: #d8b465;
   box-shadow:
-    inset 0 0 0 3px #421c29,
+    inset 0 0 0 3px #2c1d26,
     0 0 10px #48cbd344;
 }
 .fruit-card[data-card-skin='card-pirate']:not(.is-gilded):not(.is-rainbow):not(.is-cosmic) {
-  background: radial-gradient(ellipse, #37303b, #251f2c);
+  background: radial-gradient(ellipse, #26232a, #1e1b23);
   border-color: #987341;
-  box-shadow: inset 0 0 14px #68432477;
+  box-shadow: inset 0 0 14px #68432444;
 }
 .fruit-card[data-card-skin='card-pirate'] .fruit-card-pips {
   background: transparent;
 }
 .fruit-card[data-card-skin='card-moon']:not(.is-gilded):not(.is-rainbow):not(.is-cosmic) {
   background:
-    radial-gradient(circle at 15% 18%, #fff9 1px, transparent 2px) 0 0 / 18px 23px,
-    linear-gradient(145deg, #493269, #24213e);
+    radial-gradient(circle at 15% 18%, #fff4 1px, transparent 2px) 0 0 / 18px 23px,
+    linear-gradient(145deg, #2c2540, #1f1d2d);
   border-color: #e6be83;
   box-shadow:
-    inset 0 0 0 2px #efa4d866,
+    inset 0 0 0 2px #efa4d833,
     0 0 10px #d291ce44;
 }
 .cosmetic-card-back {
@@ -111,7 +114,6 @@
 
 .shop-card-pair .fruit-card-pips {
   transform: scale(0.7);
-  transform-origin: top left;
 }
 .my-deck .card-back-emblem {
   font-size: 20px;

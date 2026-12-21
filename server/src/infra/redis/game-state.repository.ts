@@ -3,6 +3,11 @@ import Redis from 'ioredis';
 import type { GameCheckpoint } from '../../domain/game/game';
 import { REDIS } from './redis.module';
 
+/** 한 차례의 종 최초 요청 예약을 유지하는 시간 */
+const BELL_CLAIM_TTL_SECONDS = 10;
+/** 결과 저장을 마친 게임이라는 표시를 유지하는 시간 */
+const SETTLED_TTL_SECONDS = 24 * 60 * 60;
+
 /** 게임 객체의 내부 상태를 명세의 Redis 키에 원자적으로 미러링한다. */
 @Injectable()
 export class GameStateRepository {
@@ -53,7 +58,7 @@ export class GameStateRepository {
     const key = `game:${gameId}:bell:${turnSeq}`;
     const won = await this.redis.eval(
       `
-      if redis.call('SET', KEYS[1], ARGV[1], 'EX', 10, 'NX') then
+      if redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[2], 'NX') then
         redis.call('SADD', KEYS[2], KEYS[1])
         return 1
       end
@@ -62,6 +67,7 @@ export class GameStateRepository {
       key,
       `game:${gameId}:keys`,
       userId,
+      BELL_CLAIM_TTL_SECONDS,
     );
     return won === 1;
   }
@@ -69,6 +75,6 @@ export class GameStateRepository {
     const index = `game:${gameId}:keys`;
     const keys = await this.redis.smembers(index);
     await this.redis.del(index, `game:${gameId}`, ...keys);
-    await this.redis.set(`settled:${gameId}`, '1', 'EX', 86400);
+    await this.redis.set(`settled:${gameId}`, '1', 'EX', SETTLED_TTL_SECONDS);
   }
 }

@@ -1,4 +1,6 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import type { SkinId } from '@nlmlio/shared';
+import { skinEntry } from './skin-props';
 import '../styles/themed-hand.css';
 
 const glove =
@@ -96,29 +98,149 @@ function ArmoredFinger({
   );
 }
 
-export function EquippedArmDetail({ skin }: { skin?: string }) {
-  if (skin === 'hand-panther')
-    return <path d="m36 95 20-18 24 18-23 15z" fill="#3b304d" stroke="#ba75ff" strokeWidth="3" />;
-  if (skin === 'hand-pirate')
-    return <path d="m22 120 47 5-3 13-44-4z" fill="#da3438" stroke="#f5ba47" strokeWidth="3" />;
-  if (skin === 'hand-arcade')
-    return (
+/** 장갑 모양으로 잘라 낸 바탕 위에 무늬를 그린다 */
+function ClippedGlove({ id, fill, children }: { id: string; fill: string; children: ReactNode }) {
+  return (
+    <g clipPath={`url(#${id}-shape)`}>
+      <path d={glove} fill={fill} stroke="#171422" strokeWidth="3" />
+      {children}
+    </g>
+  );
+}
+
+function PantherGlove({ id }: { id: string }) {
+  return (
+    <ClippedGlove id={id} fill="#262335">
+      <path
+        d="m32 56 15 13 12-16 17 14 15-10M24 83l20 11 13-15 21 10 15-13M34 115l24 12 25-16"
+        fill="none"
+        stroke="#ba77ff"
+        strokeWidth="2.5"
+      />
+      <path
+        d="m23 20 3 28 6 3-4-31m17-15 3 35 6 2-4-36m24 5-1 32 5 1 1-32m18 23-5 22 4 2 6-23"
+        fill="#e5d9ed"
+        stroke="#878196"
+        strokeWidth="1.5"
+      />
+      <path d="m34 77 20-8 24 8-20 28z" fill="#4b3c61" stroke="#ac76e4" strokeWidth="2" />
+      <path d="m45 78 11 7-5-13m18 6-11 7 5-13" fill="#cbb2f1" />
+    </ClippedGlove>
+  );
+}
+
+function PirateGlove({ id }: { id: string }) {
+  return (
+    <ClippedGlove id={id} fill="#b9573f">
+      <path d="M3 70q26 12 49 1t55-8v45H3z" fill="#332329" />
+      <path
+        d="m35 82 14 9 10-12 15 10 14-8M27 93l17 10 15-12 17 9 15-7"
+        fill="none"
+        stroke="#ed5d4e"
+        strokeWidth="2"
+      />
+      <path d="m22 116 69-3-5 31H26z" fill="#db3436" stroke="#772334" strokeWidth="3" />
+      <path d="m25 120 62-3-2 8-59 3z" fill="#f1c966" />
+      <path d="m55 123 7-5 6 6-6 5z" fill="#fff0ad" />
+    </ClippedGlove>
+  );
+}
+
+function SpiderGlove({ id }: { id: string }) {
+  return (
+    <>
+      <path d={glove} fill={`url(#${id}-cloth)`} />
+      <g clipPath={`url(#${id}-shape)`}>
+        <Webbing />
+        <path
+          d="m22 86 17 16 7 11-6 18-12-5zM94 77l-12 18-8 22 10 12 12-17z"
+          fill="#274ca0"
+          stroke="#13264c"
+          strokeWidth="1.8"
+        />
+        <path
+          d="M25 111q24 19 63 3l-3 28-56-2z"
+          fill="#213f84"
+          stroke="#121e39"
+          strokeWidth="2.5"
+        />
+        <path d="m34 126 11 4m24-2 9-3" stroke="#5d99d9" strokeWidth="2.2" />
+        <g transform="translate(58 83) scale(1.62)">
+          <SpiderMark />
+        </g>
+      </g>
+      <path d={glove} fill="none" stroke="#181c32" strokeWidth="2.6" />
+    </>
+  );
+}
+
+function Gauntlet() {
+  return (
+    <>
+      <path d={glove} fill="#513829" stroke="#30231b" strokeWidth="3" />
+      <ArmoredFinger x={25} y={17} angle={-16} length={51} width={15} />
+      <ArmoredFinger x={48} y={2} angle={-7} length={55} width={16} />
+      <ArmoredFinger x={76} y={8} angle={3} length={48} width={16} />
+      <ArmoredFinger x={99} y={29} angle={12} length={34} width={14} />
+      <ArmoredFinger x={9} y={63} angle={-37} length={32} width={15} />
+      <g stroke="#61431b" strokeWidth="2" strokeLinejoin="round">
+        <path
+          d="m25 57 15-4 15-8 14 5 12-7 17 9-3 26-12 36-20 13-27-16-12-29z"
+          fill="var(--armor)"
+        />
+        <path d="m32 67 15-4 12 5 18-7 15 2-5 19-12 21-15 12-20-17-10-21z" fill="var(--armor)" />
+        <path d="m37 103 22 14 23-14 4 34-24 5-32-4z" fill="var(--armor)" />
+        <path d="m36 110 22 13 24-14m-47 11 24 12 23-10" fill="none" />
+        <path d="m34 71 9 13 1 10m39-23-8 10-1 11" fill="none" stroke="#fff0a2" />
+      </g>
+      <Stones />
+    </>
+  );
+}
+
+interface HandSkin {
+  /** 장갑 그림. `id`는 ThemedHandArt가 정의한 그라디언트·클립의 접두어다 */
+  Glove: ComponentType<{ id: string }>;
+  /** 내려치기 준비 중인 근육 팔 위에 얹는 장식 */
+  armDetail: ReactNode;
+}
+
+const HAND_SKINS: Record<SkinId<'hand'>, HandSkin> = {
+  'hand-arcade': {
+    Glove: SpiderGlove,
+    armDetail: (
       <g transform="translate(60 92) scale(1.12)">
         <SpiderMark />
       </g>
-    );
-  if (skin === 'hand-frost')
-    return (
+    ),
+  },
+  'hand-frost': {
+    Glove: Gauntlet,
+    armDetail: (
       <g transform="translate(22 50) scale(.66)">
         <Stones />
       </g>
-    );
-  return null;
+    ),
+  },
+  'hand-panther': {
+    Glove: PantherGlove,
+    armDetail: (
+      <path d="m36 95 20-18 24 18-23 15z" fill="#3b304d" stroke="#ba75ff" strokeWidth="3" />
+    ),
+  },
+  'hand-pirate': {
+    Glove: PirateGlove,
+    armDetail: <path d="m22 120 47 5-3 13-44-4z" fill="#da3438" stroke="#f5ba47" strokeWidth="3" />,
+  },
+};
+
+export function EquippedArmDetail({ skin }: { skin?: string }) {
+  return skinEntry(HAND_SKINS, skin)?.armDetail ?? null;
 }
 
 export function ThemedHandArt({ skin, children }: { skin: string; children?: ReactNode }) {
   const id = useId();
-  const spider = skin === 'hand-arcade';
+  const { Glove } = skinEntry(HAND_SKINS, skin) ?? HAND_SKINS['hand-frost'];
   return (
     <svg
       className="themed-hand-art"
@@ -152,94 +274,7 @@ export function ThemedHandArt({ skin, children }: { skin: string; children?: Rea
           <stop offset="1" stopColor="#91142b" />
         </linearGradient>
       </defs>
-      {skin === 'hand-panther' || skin === 'hand-pirate' ? (
-        <g clipPath={`url(#${id}-shape)`}>
-          <path
-            d={glove}
-            fill={skin === 'hand-panther' ? '#262335' : '#b9573f'}
-            stroke="#171422"
-            strokeWidth="3"
-          />
-          {skin === 'hand-panther' ? (
-            <>
-              <path
-                d="m32 56 15 13 12-16 17 14 15-10M24 83l20 11 13-15 21 10 15-13M34 115l24 12 25-16"
-                fill="none"
-                stroke="#ba77ff"
-                strokeWidth="2.5"
-              />
-              <path
-                d="m23 20 3 28 6 3-4-31m17-15 3 35 6 2-4-36m24 5-1 32 5 1 1-32m18 23-5 22 4 2 6-23"
-                fill="#e5d9ed"
-                stroke="#878196"
-                strokeWidth="1.5"
-              />
-              <path d="m34 77 20-8 24 8-20 28z" fill="#4b3c61" stroke="#ac76e4" strokeWidth="2" />
-              <path d="m45 78 11 7-5-13m18 6-11 7 5-13" fill="#cbb2f1" />
-            </>
-          ) : (
-            <>
-              <path d="M3 70q26 12 49 1t55-8v45H3z" fill="#332329" />
-              <path
-                d="m35 82 14 9 10-12 15 10 14-8M27 93l17 10 15-12 17 9 15-7"
-                fill="none"
-                stroke="#ed5d4e"
-                strokeWidth="2"
-              />
-              <path d="m22 116 69-3-5 31H26z" fill="#db3436" stroke="#772334" strokeWidth="3" />
-              <path d="m25 120 62-3-2 8-59 3z" fill="#f1c966" />
-              <path d="m55 123 7-5 6 6-6 5z" fill="#fff0ad" />
-            </>
-          )}
-        </g>
-      ) : spider ? (
-        <>
-          <path d={glove} fill={`url(#${id}-cloth)`} />
-          <g clipPath={`url(#${id}-shape)`}>
-            <Webbing />
-            <path
-              d="m22 86 17 16 7 11-6 18-12-5zM94 77l-12 18-8 22 10 12 12-17z"
-              fill="#274ca0"
-              stroke="#13264c"
-              strokeWidth="1.8"
-            />
-            <path
-              d="M25 111q24 19 63 3l-3 28-56-2z"
-              fill="#213f84"
-              stroke="#121e39"
-              strokeWidth="2.5"
-            />
-            <path d="m34 126 11 4m24-2 9-3" stroke="#5d99d9" strokeWidth="2.2" />
-            <g transform="translate(58 83) scale(1.62)">
-              <SpiderMark />
-            </g>
-          </g>
-          <path d={glove} fill="none" stroke="#181c32" strokeWidth="2.6" />
-        </>
-      ) : (
-        <>
-          <path d={glove} fill="#513829" stroke="#30231b" strokeWidth="3" />
-          <ArmoredFinger x={25} y={17} angle={-16} length={51} width={15} />
-          <ArmoredFinger x={48} y={2} angle={-7} length={55} width={16} />
-          <ArmoredFinger x={76} y={8} angle={3} length={48} width={16} />
-          <ArmoredFinger x={99} y={29} angle={12} length={34} width={14} />
-          <ArmoredFinger x={9} y={63} angle={-37} length={32} width={15} />
-          <g stroke="#61431b" strokeWidth="2" strokeLinejoin="round">
-            <path
-              d="m25 57 15-4 15-8 14 5 12-7 17 9-3 26-12 36-20 13-27-16-12-29z"
-              fill="var(--armor)"
-            />
-            <path
-              d="m32 67 15-4 12 5 18-7 15 2-5 19-12 21-15 12-20-17-10-21z"
-              fill="var(--armor)"
-            />
-            <path d="m37 103 22 14 23-14 4 34-24 5-32-4z" fill="var(--armor)" />
-            <path d="m36 110 22 13 24-14m-47 11 24 12 23-10" fill="none" />
-            <path d="m34 71 9 13 1 10m39-23-8 10-1 11" fill="none" stroke="#fff0a2" />
-          </g>
-          <Stones />
-        </>
-      )}
+      <Glove id={id} />
       <path className="themed-injury-tint" d={glove} fill="#f3262e" />
       {children}
     </svg>
