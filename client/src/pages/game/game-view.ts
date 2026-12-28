@@ -259,8 +259,11 @@ export const FRUIT_NAMES: Record<Fruit, string> = {
 export const SCREEN_WIDTH = 1440;
 export const SCREEN_HEIGHT = 900;
 
-/** 보드(채팅 패널 왼쪽 1100×900) 안의 테이블 중심과 자리 배치 반지름 */
-const TABLE_CENTER = { x: 550, y: 440 };
+/** 보드(채팅 패널 왼쪽)의 폭. 높이는 화면과 같다 */
+export const BOARD_WIDTH = 1100;
+
+/** 보드 안의 테이블 중심과 자리 배치 반지름 */
+export const TABLE_CENTER = { x: 550, y: 440 };
 export const BELL_CENTER = { x: 550, y: 443 };
 const BELL_OFFSETS = [
   { x: 150, y: -125 },

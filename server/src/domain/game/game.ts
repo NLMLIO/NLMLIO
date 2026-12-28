@@ -59,6 +59,9 @@ import { Table } from './table';
 import { BellHands } from './bell-hands';
 
 export { TURN_TIME_MS };
+/** 지뢰 반짝임·쥐의 최후를 스냅샷에 실어 보내는 시간 */
+const BELL_GLINT_VISIBLE_MS = 600;
+const RAT_IMPACT_VISIBLE_MS = 1_600;
 export interface StartGameInput {
   gameId: string;
   roomCode: string;
@@ -497,6 +500,11 @@ export class Game {
       activeIds: this.players.filter((player) => player.active).map((player) => player.userId),
     };
   }
+  /** 최소~최대 사이의 시간을 1초 단위로 균등하게 뽑는다(양 끝 포함) */
+  private randomDuration(minMs: number, maxMs: number): number {
+    return minMs + pickIndex(this.random, (maxMs - minMs) / 1000 + 1) * 1000;
+  }
+
   /** 도르마무를 쓸 수 있나: 판정 결과를 보여 주는 동안이고 판정으로 탈락·이탈이 없었다 */
   private canRewind(now: number): boolean {
     const point = this.rewind;
@@ -907,10 +915,10 @@ export class Game {
       bellMove: this.bellMove,
       timeStop: this.timeStop,
       bellBreak: this.bellBreak,
-      ...(this.bellGlintAt !== undefined && this.clock - this.bellGlintAt < 600
+      ...(this.bellGlintAt !== undefined && this.clock - this.bellGlintAt < BELL_GLINT_VISIBLE_MS
         ? { bellGlintAt: this.bellGlintAt }
         : {}),
-      ...(this.ratImpact && this.clock - this.ratImpact.at < 1600
+      ...(this.ratImpact && this.clock - this.ratImpact.at < RAT_IMPACT_VISIBLE_MS
         ? { ratImpact: this.ratImpact }
         : {}),
       rat: this.rat ? { endsAt: this.rat.endsAt, cardCount: this.rat.cardCount } : null,
@@ -1020,8 +1028,7 @@ export class Game {
           return { ...effect, shellBroken: true };
         }
         // 5~15초(1초 단위) 동안 아무도 종을 칠 수 없다. 이미 부서져 있으면 더 늦게 끝나는 쪽을 따른다.
-        const seconds = (BELL_BREAK_MAX_MS - BELL_BREAK_MIN_MS) / 1000 + 1;
-        const endsAt = now + BELL_BREAK_MIN_MS + pickIndex(this.random, seconds) * 1000;
+        const endsAt = now + this.randomDuration(BELL_BREAK_MIN_MS, BELL_BREAK_MAX_MS);
         const current = this.bellBrokenAt(now) ? this.bellBreak : null;
         if (!current || current.endsAt < endsAt) this.bellBreak = { endsAt };
         if (this.rat) {
@@ -1113,8 +1120,7 @@ export class Game {
           // 연타: 종이 화면 밖으로 날아가 3~5초(1초 단위) 동안 안 보이고 아무도 칠 수 없다(옮기기 효과는 끝난다).
           this.bellMove = null;
           this.bellMoveStack = 0;
-          const seconds = (BELL_FLING_MAX_MS - BELL_FLING_MIN_MS) / 1000 + 1;
-          const endsAt = now + BELL_FLING_MIN_MS + pickIndex(this.random, seconds) * 1000;
+          const endsAt = now + this.randomDuration(BELL_FLING_MIN_MS, BELL_FLING_MAX_MS);
           const current = this.bellBrokenAt(now) ? this.bellBreak : null;
           if (!current || current.endsAt < endsAt) this.bellBreak = { endsAt, flung: true };
           break;

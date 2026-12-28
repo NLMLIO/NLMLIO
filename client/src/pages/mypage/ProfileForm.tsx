@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { NICKNAME_PATTERN, PASSWORD_PATTERN } from '@nlmlio/shared';
+import {
+  NICKNAME_LENGTH,
+  NICKNAME_PATTERN,
+  PASSWORD_LENGTH,
+  PASSWORD_PATTERN,
+} from '@nlmlio/shared';
 import type {
   NicknameCheckResponse,
   PublicUser,
@@ -114,7 +119,7 @@ export function ProfileForm({
               id="nickname"
               ref={firstField}
               value={nickname}
-              maxLength={10}
+              maxLength={NICKNAME_LENGTH.max}
               className={nicknameChanged && checked?.nickname !== nickname ? 'needs-check' : ''}
               onChange={(e) => {
                 setNickname(e.target.value);
@@ -137,7 +142,7 @@ export function ProfileForm({
             id="nickname-hint"
           >
             {!nicknameValid
-              ? '한글·영문·숫자 2~10자로 입력해주세요.'
+              ? `한글·영문·숫자 ${NICKNAME_LENGTH.min}~${NICKNAME_LENGTH.max}자로 입력해주세요.`
               : nicknameChanged
                 ? checked?.nickname === nickname
                   ? checked.available
@@ -152,7 +157,7 @@ export function ProfileForm({
             id="current-password"
             type="password"
             autoComplete="current-password"
-            maxLength={64}
+            maxLength={PASSWORD_LENGTH.max}
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="현재 비밀번호"
@@ -162,16 +167,16 @@ export function ProfileForm({
             id="new-password"
             type="password"
             autoComplete="new-password"
-            maxLength={64}
+            maxLength={PASSWORD_LENGTH.max}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="새 비밀번호 · 영문·숫자 포함 8자 이상"
+            placeholder={`새 비밀번호 · 영문·숫자 포함 ${PASSWORD_LENGTH.min}자 이상`}
           />
           {passwordStarted && (
             <p className={`field-hint ${passwordValid ? '' : 'warning'}`}>
               {passwordValid
                 ? '비밀번호를 변경하면 다시 로그인해야 합니다.'
-                : '현재 비밀번호와 영문·숫자 포함 8~64자의 새 비밀번호를 입력해주세요.'}
+                : `현재 비밀번호와 영문·숫자 포함 ${PASSWORD_LENGTH.min}~${PASSWORD_LENGTH.max}자의 새 비밀번호를 입력해주세요.`}
             </p>
           )}
           {error && (

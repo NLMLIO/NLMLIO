@@ -1,6 +1,13 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { NICKNAME_PATTERN, PASSWORD_PATTERN, USERNAME_PATTERN } from '@nlmlio/shared';
+import {
+  NICKNAME_LENGTH,
+  NICKNAME_PATTERN,
+  PASSWORD_LENGTH,
+  PASSWORD_PATTERN,
+  USERNAME_LENGTH,
+  USERNAME_PATTERN,
+} from '@nlmlio/shared';
 import type { NicknameCheckResponse, PublicUser } from '@nlmlio/shared';
 import { api, ApiError, errorMessage } from '../../api/http';
 import { AuthField } from './AuthField';
@@ -8,19 +15,21 @@ import type { FieldTone } from './AuthField';
 
 type Field = 'username' | 'password' | 'nickname';
 
+const USERNAME_HINT = `영문 소문자·숫자 ${USERNAME_LENGTH.min}~${USERNAME_LENGTH.max}자`;
+
 // FUNCTION.md 「입력값 제한」과 같은 기준. 서버도 shared의 같은 정규식으로 검사한다.
 const RULES: Record<Field, { pattern: RegExp; message: string }> = {
   username: {
     pattern: USERNAME_PATTERN,
-    message: '아이디는 영문 소문자·숫자 4~20자로 입력해주세요.',
+    message: `아이디는 ${USERNAME_HINT}로 입력해주세요.`,
   },
   password: {
     pattern: PASSWORD_PATTERN,
-    message: '비밀번호는 8자 이상, 영문과 숫자를 포함해야 합니다.',
+    message: `비밀번호는 ${PASSWORD_LENGTH.min}자 이상, 영문과 숫자를 포함해야 합니다.`,
   },
   nickname: {
     pattern: NICKNAME_PATTERN,
-    message: '닉네임은 한글·영문·숫자 2~10자로 입력해주세요.',
+    message: `닉네임은 한글·영문·숫자 ${NICKNAME_LENGTH.min}~${NICKNAME_LENGTH.max}자로 입력해주세요.`,
   },
 };
 
@@ -177,10 +186,10 @@ export function SignupPage({
             id="signup-username"
             label="ID"
             autoComplete="username"
-            maxLength={20}
+            maxLength={USERNAME_LENGTH.max}
             value={values.username}
             tone={usernameError ? 'error' : 'hint'}
-            message={usernameError ?? '영문 소문자·숫자 4~20자'}
+            message={usernameError ?? USERNAME_HINT}
             onChange={(e) => change('username', e.target.value)}
             onBlur={() => touch('username')}
           />
@@ -189,7 +198,7 @@ export function SignupPage({
             label="PASSWORD"
             type="password"
             autoComplete="new-password"
-            maxLength={64}
+            maxLength={PASSWORD_LENGTH.max}
             value={values.password}
             tone={passwordError ? 'error' : 'hint'}
             message={passwordError}
@@ -201,7 +210,7 @@ export function SignupPage({
             label="CONFIRM PASSWORD"
             type="password"
             autoComplete="new-password"
-            maxLength={64}
+            maxLength={PASSWORD_LENGTH.max}
             value={confirm}
             tone={confirmError ? 'error' : confirmMatched ? 'success' : 'hint'}
             message={confirmError ?? (confirmMatched ? '비밀번호가 일치합니다.' : undefined)}
@@ -214,7 +223,7 @@ export function SignupPage({
           <AuthField
             id="signup-nickname"
             label="NICKNAME"
-            maxLength={10}
+            maxLength={NICKNAME_LENGTH.max}
             value={values.nickname}
             tone={nicknameTone}
             message={nicknameMessage}

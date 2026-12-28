@@ -3,7 +3,7 @@ import { SkillId } from '@nlmlio/shared';
 import bell from '../../../assets/game/bell.svg';
 import fist from '../../../assets/skills/fist.svg';
 import blaster from '../../../assets/skills/arcade-blaster.svg';
-import type { SkillCastView } from '../game-view';
+import { TABLE_CENTER, type SkillCastView } from '../game-view';
 
 type Point = { x: number; y: number };
 
@@ -162,7 +162,7 @@ export function SkillMotion({
   reflectors: Point[];
 }) {
   const start = caster ?? { x: 990, y: 80 };
-  const destination = target ?? { x: 550, y: 440 };
+  const destination = target ?? TABLE_CENTER;
   const travel = (from: Point, to: Point) =>
     ({
       left: to.x,

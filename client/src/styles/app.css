@@ -43,6 +43,14 @@ dl,
 dd {
   margin: 0;
 }
+/* 그림은 글을 드래그할 때 함께 선택되지 않게 한다. 끌기 자체는 main.tsx에서 막는다 */
+img,
+svg,
+.avatar,
+.shop-art {
+  -webkit-user-select: none;
+  user-select: none;
+}
 :focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: 4px;

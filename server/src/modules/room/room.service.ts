@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
-import { ErrorCode, RoomStatus, toEquippedCosmetics } from '@nlmlio/shared';
+import { ErrorCode, ROOM_CODE_LENGTH, RoomStatus, toEquippedCosmetics } from '@nlmlio/shared';
 import type {
   EquippedCosmetics,
   CreateRoomRequest,
@@ -204,7 +204,9 @@ export class RoomService {
 
   private async reserveCode(): Promise<string> {
     for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
-      const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
+      const code = randomInt(0, 10 ** ROOM_CODE_LENGTH)
+        .toString()
+        .padStart(ROOM_CODE_LENGTH, '0');
       if (await this.codes.reserve(code)) return code;
     }
     throw appError(ErrorCode.INTERNAL_ERROR);

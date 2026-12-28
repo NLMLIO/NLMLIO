@@ -1,9 +1,10 @@
 import '../../styles/card-skins.css';
-import type { Fruit } from '@nlmlio/shared';
+import type { Fruit, SkinId } from '@nlmlio/shared';
 import bananaIcon from '../../assets/game/banana.svg';
 import limeIcon from '../../assets/game/lime.svg';
 import plumIcon from '../../assets/game/plum.svg';
 import strawberryIcon from '../../assets/game/strawberry.svg';
+import { skinEntry } from '../../components/skin-props';
 import { FRUIT_NAMES, type CardFace } from './game-view';
 
 const FRUIT_ICONS: Record<Fruit, string> = {
@@ -74,12 +75,18 @@ export function EmptyCardSlot() {
   return <div className="fruit-card-slot" aria-hidden="true" />;
 }
 
+const DEFAULT_EMBLEM = '△';
+/** 카드 뒷면 가운데 문양 */
+const CARD_EMBLEMS: Record<SkinId<'card'>, string> = {
+  'card-reactor': DEFAULT_EMBLEM,
+  'card-pirate': '☠',
+  'card-moon': '☾',
+};
+
 export function CardBack({ skin }: { skin?: string }) {
   return (
     <div className="cosmetic-card-back" data-card-skin={skin} aria-hidden="true">
-      <span className="card-back-emblem">
-        {skin === 'card-pirate' ? '☠' : skin === 'card-moon' ? '☾' : '△'}
-      </span>
+      <span className="card-back-emblem">{skinEntry(CARD_EMBLEMS, skin) ?? DEFAULT_EMBLEM}</span>
     </div>
   );
 }

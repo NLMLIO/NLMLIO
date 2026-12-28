@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ChatEmoji, ErrorCode, RoomRole } from '@nlmlio/shared';
+import { CHAT_MAX_LENGTH, ChatEmoji, ErrorCode, RoomRole } from '@nlmlio/shared';
 import type { ChatEmojiCode } from '@nlmlio/shared';
 import { appError } from '../../common/app-error';
 import type { UserAccount } from '../../domain/user/account';
@@ -26,7 +26,11 @@ export class ChatService {
   async text(account: UserAccount, message: unknown): Promise<void> {
     const room = this.rooms.memberRoom(account.id);
     if (!room) throw appError(ErrorCode.NOT_IN_ROOM);
-    if (typeof message !== 'string' || !message.trim() || [...message.trim()].length > 200)
+    if (
+      typeof message !== 'string' ||
+      !message.trim() ||
+      [...message.trim()].length > CHAT_MAX_LENGTH
+    )
       throw appError(ErrorCode.CHAT_TOO_LONG);
     await this.limiter.text(account.id);
     await this.pubsub.publish({

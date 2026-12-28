@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { USERNAME_PATTERN } from '@nlmlio/shared';
+import { PASSWORD_LENGTH, USERNAME_LENGTH, USERNAME_PATTERN } from '@nlmlio/shared';
 import type { AuthResponse } from '@nlmlio/shared';
 import { api, ApiError, errorMessage } from '../../api/http';
 import { AuthField } from './AuthField';
@@ -82,7 +82,7 @@ export function LoginPage({
             id="login-username"
             label="ID"
             autoComplete="username"
-            maxLength={20}
+            maxLength={USERNAME_LENGTH.max}
             value={username}
             tone={rejected ? 'error' : 'hint'}
             onChange={(e) => {
@@ -95,7 +95,7 @@ export function LoginPage({
             label="PASSWORD"
             type="password"
             autoComplete="current-password"
-            maxLength={64}
+            maxLength={PASSWORD_LENGTH.max}
             value={password}
             tone={rejected ? 'error' : 'hint'}
             message={rejected ? CREDENTIALS_ERROR : undefined}

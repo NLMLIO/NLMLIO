@@ -1,9 +1,9 @@
 import { Allow, IsIn, IsString, Matches } from 'class-validator';
-import { ChatEmoji } from '@nlmlio/shared';
+import { ChatEmoji, ROOM_CODE_PATTERN } from '@nlmlio/shared';
 
 export class ChatJoinDto {
   @IsString()
-  @Matches(/^\d{6}$/)
+  @Matches(ROOM_CODE_PATTERN)
   code!: string;
 }
 

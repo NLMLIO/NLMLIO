@@ -31,6 +31,15 @@
   background: #08080b;
   color: var(--text-primary);
   font-family: var(--font-text);
+  /* 카드·종을 빠르게 누르다 화면이 드래그로 선택되지 않게 한다. 채팅 글은 아래에서 다시 허용한다 */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.game-log,
+.game-chat-error,
+.game-viewport input {
+  -webkit-user-select: text;
+  user-select: text;
 }
 .game-fit {
   position: relative;

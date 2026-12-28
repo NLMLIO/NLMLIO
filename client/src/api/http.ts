@@ -1,4 +1,9 @@
-import type { AuthResponse, ErrorCode, ErrorResponse } from '@nlmlio/shared';
+import { CHAT_MAX_LENGTH, ErrorCode, MIN_PLAYERS } from '@nlmlio/shared';
+import type { AuthResponse, ErrorResponse } from '@nlmlio/shared';
+
+/** 토큰을 다시 발급받으면 풀리는 오류 */
+const TOKEN_ERRORS: readonly string[] = [ErrorCode.TOKEN_EXPIRED, ErrorCode.TOKEN_INVALID];
+export const isTokenError = (code: string): boolean => TOKEN_ERRORS.includes(code);
 
 let accessToken = '';
 let refreshing: Promise<AuthResponse> | null = null;
@@ -91,7 +96,7 @@ export async function api<T>(path: string, options: RequestInit = {}, retry = tr
       retry &&
       !path.startsWith('/auth/') &&
       error instanceof ApiError &&
-      ['TOKEN_EXPIRED', 'TOKEN_INVALID'].includes(error.detail.code)
+      isTokenError(error.detail.code)
     ) {
       try {
         await refreshSession();
@@ -121,9 +126,9 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   ROOM_FULL: '자리가 가득 찼어요.',
   ROOM_IN_GAME: '게임 진행 중에는 이 작업을 할 수 없어요.',
   NOT_ROOM_HOST: '방장만 할 수 있어요.',
-  NOT_ENOUGH_PLAYERS: '참가자가 2명 이상이어야 시작할 수 있어요.',
+  NOT_ENOUGH_PLAYERS: `참가자가 ${MIN_PLAYERS}명 이상이어야 시작할 수 있어요.`,
   USER_NOT_FOUND: '이미 방을 나간 회원이에요.',
-  CHAT_TOO_LONG: '메시지는 1~200자로 보내주세요.',
+  CHAT_TOO_LONG: `메시지는 1~${CHAT_MAX_LENGTH}자로 보내주세요.`,
   RATE_LIMITED: '너무 빨리 보내고 있어요. 잠시 후 다시 보내주세요.',
   NOT_YOUR_TURN: '내 차례가 아니에요.',
   SPECTATOR_FORBIDDEN: '관전 중에는 카드를 내거나 종을 칠 수 없어요.',

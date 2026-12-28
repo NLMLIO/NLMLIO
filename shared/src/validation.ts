@@ -1,8 +1,18 @@
-export const USERNAME_PATTERN = /^[a-z0-9]{4,20}$/;
-export const NICKNAME_PATTERN = /^[가-힣a-zA-Z0-9]{2,10}$/;
-export const PASSWORD_PATTERN = /^(?=[\s\S]*[a-zA-Z])(?=[\s\S]*\d)[\s\S]{8,64}$/;
+/** 입력 길이 제한. 정규식·입력칸·안내 문구가 모두 이 값을 쓴다(FUNC-001-03) */
+export const USERNAME_LENGTH = { min: 4, max: 20 } as const;
+export const NICKNAME_LENGTH = { min: 2, max: 10 } as const;
+export const PASSWORD_LENGTH = { min: 8, max: 64 } as const;
 
-export const ROOM_CODE_PATTERN = /^\d{6}$/;
+const lengthPattern = ({ min, max }: { min: number; max: number }) => `{${min},${max}}`;
+
+export const USERNAME_PATTERN = new RegExp(`^[a-z0-9]${lengthPattern(USERNAME_LENGTH)}$`);
+export const NICKNAME_PATTERN = new RegExp(`^[가-힣a-zA-Z0-9]${lengthPattern(NICKNAME_LENGTH)}$`);
+export const PASSWORD_PATTERN = new RegExp(
+  `^(?=[\\s\\S]*[a-zA-Z])(?=[\\s\\S]*\\d)[\\s\\S]${lengthPattern(PASSWORD_LENGTH)}$`,
+);
+
+export const ROOM_CODE_LENGTH = 6;
+export const ROOM_CODE_PATTERN = new RegExp(`^\\d{${ROOM_CODE_LENGTH}}$`);
 export const ROOM_NAME_MAX_LENGTH = 20;
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;

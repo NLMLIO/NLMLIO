@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CHAT_MAX_LENGTH, ChatEmoji } from '@nlmlio/shared';
 import type { ChatEmojiCode } from '@nlmlio/shared';
+import { isComposing } from '../../hooks/use-game-shortcuts';
 import type { LogEntry } from './game-view';
 import { playerColorStyle } from './PlayerSeat';
 
@@ -27,8 +28,7 @@ export function GameChat({ log, onSendChat, onSendEmote }: GameChatProps) {
       if (
         event.key !== 'Enter' ||
         event.repeat ||
-        event.isComposing ||
-        event.keyCode === 229 ||
+        isComposing(event) ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey
@@ -126,7 +126,7 @@ export function GameChat({ log, onSendChat, onSendEmote }: GameChatProps) {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+              if (isComposing(event.nativeEvent)) return;
               if (event.key === 'Escape' || (event.key === 'Enter' && !draft.trim())) {
                 event.preventDefault();
                 inputRef.current?.blur();

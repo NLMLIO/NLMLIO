@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { MAX_PLAYERS, ROOM_NAME_MAX_LENGTH, validRoomName } from '@nlmlio/shared';
+import { MAX_PLAYERS, ROOM_CODE_LENGTH, ROOM_NAME_MAX_LENGTH, validRoomName } from '@nlmlio/shared';
 import type { CreateRoomRequest, RoomResponse } from '@nlmlio/shared';
 import { api, errorMessage } from '../../api/http';
 
@@ -61,8 +61,8 @@ export function CreateRoomPage({
         <div className="room-code-info">
           <p className="mono-label lime">PRIVATE ROOM</p>
           <p>
-            방을 만들면 6자리 방 코드가 생겨요. 코드를 받은 친구만 들어올 수 있고, 최대{' '}
-            {MAX_PLAYERS}명까지 함께할 수 있어요.
+            방을 만들면 {ROOM_CODE_LENGTH}자리 방 코드가 생겨요. 코드를 받은 친구만 들어올 수 있고,
+            최대 {MAX_PLAYERS}명까지 함께할 수 있어요.
           </p>
         </div>
         {error && (
